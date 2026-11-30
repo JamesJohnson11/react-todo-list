@@ -1,6 +1,8 @@
 import TodoList from "./TodoList/TodoList";
 import TodoForm from "./TodoForm";
 import SortBy from "../../shared/SortBy";
+import FilterInput from "../../shared/FilterInput";
+import useDebounce from "../../utils/useDebounce";
 import { useState, useEffect } from "react";
 
 function TodosPage({ token }) {
@@ -9,17 +11,26 @@ function TodosPage({ token }) {
   const [isTodoListLoading, setIsTodoListLoading] = useState(false);
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortDirection, setSortDirection] = useState("desc");
+  const [filterTerm, setFilterTerm] = useState("");
+  const debouncedFilterTerm = useDebounce(filterTerm, 300);
+
+  const handleFilterChange = (newTerm) => {
+    setFilterTerm(newTerm);
+  };
 
   useEffect(() => {
     async function fetchTodos() {
       setIsTodoListLoading(true);
 
       try {
-        const params = new URLSearchParams({
+        const paramsObject = {
           sortBy,
           sortDirection,
-          limit: 100,
-        });
+        };
+        if (debouncedFilterTerm) {
+          paramsObject.find = debouncedFilterTerm;
+        }
+        const params = new URLSearchParams(paramsObject);
 
         const options = {
           method: "GET",
@@ -27,7 +38,7 @@ function TodosPage({ token }) {
             "X-CSRF-TOKEN": token,
           },
           credentials: "include",
-        }
+        };
 
         const response = await fetch(`/api/tasks?${params}`, options);
 
@@ -51,7 +62,7 @@ function TodosPage({ token }) {
     if (token) {
       fetchTodos();
     }
-  }, [token, sortBy, sortDirection]);
+  }, [token, sortBy, sortDirection, debouncedFilterTerm]);
 
   async function addTodo(todoTitle) {
     const newTodo = {
@@ -173,18 +184,22 @@ function TodosPage({ token }) {
 
   return (
     <>
-      {isTodoListLoading && (
-        <p>Loading your todo list...</p>
-      )}
+      {isTodoListLoading && <p>Loading your todo list...</p>}
       {error && (
         <div role="alert" style={{ color: "red", marginBottom: "1rem" }}>
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')}>
+          <button type="button" onClick={() => setError("")}>
             Clear Error
           </button>
         </div>
       )}
-      <SortBy sortBy={sortBy} sortDirection={sortDirection} onSortByChange={setSortBy} onSortDirectionChange={setSortDirection}/>
+      <SortBy
+        sortBy={sortBy}
+        sortDirection={sortDirection}
+        onSortByChange={setSortBy}
+        onSortDirectionChange={setSortDirection}
+      />
+      <FilterInput filterTerm={debouncedFilterTerm} onFilterChange={handleFilterChange} />
       <TodoForm onAddTodo={addTodo} />
       <TodoList
         todoList={todoList}
