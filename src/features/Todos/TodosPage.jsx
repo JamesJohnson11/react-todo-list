@@ -235,7 +235,7 @@ function TodosPage({ token }) {
         onSortDirectionChange={setSortDirection}
       />
       <FilterInput
-        filterTerm={debouncedFilterTerm}
+        filterTerm={filterTerm}
         onFilterChange={handleFilterChange}
       />
       <TodoForm onAddTodo={addTodo} />
