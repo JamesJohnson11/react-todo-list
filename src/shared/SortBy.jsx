@@ -8,7 +8,7 @@ function SortBy({
     <>
       <div>
         <label htmlFor="sortBy">Sort by</label>
-        <select
+        <select id="sortBy"
           value={sortBy}
           onChange={(e) => onSortByChange(e.target.value)}
         >
@@ -19,7 +19,7 @@ function SortBy({
 
       <div>
         <label htmlFor="order">Order</label>
-        <select
+        <select id="order"
           value={sortDirection}
           onChange={(e) => onSortDirectionChange(e.target.value)}
         >
