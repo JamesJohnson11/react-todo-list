@@ -3,7 +3,7 @@ import TodoForm from "./TodoForm";
 import SortBy from "../../shared/SortBy";
 import FilterInput from "../../shared/FilterInput";
 import useDebounce from "../../utils/useDebounce";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 function TodosPage({ token }) {
   const [todoList, setTodoList] = useState([]);
@@ -12,7 +12,13 @@ function TodosPage({ token }) {
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortDirection, setSortDirection] = useState("desc");
   const [filterTerm, setFilterTerm] = useState("");
+  const [dataVersion, setDataVersion] = useState(0);
+  const [filterError, setFilterError] = useState("");
   const debouncedFilterTerm = useDebounce(filterTerm, 300);
+
+  const invalidateCache = useCallback(() => {
+    setDataVersion((prev) => prev + 1);
+  }, []);
 
   const handleFilterChange = (newTerm) => {
     setFilterTerm(newTerm);
@@ -52,8 +58,17 @@ function TodosPage({ token }) {
 
         const data = await response.json();
         setTodoList(data.tasks || []);
+        setFilterError("");
       } catch (error) {
-        setError(`Error fetching todos: ${error.message}`);
+        if (
+          debouncedFilterTerm ||
+          sortBy !== "createdAt" ||
+          sortDirection !== "desc"
+        ) {
+          setFilterError(`Error filtering/sorting todos: ${error.message}`);
+        } else {
+          setError(`Error fetching todos: ${error.message}`);
+        }
       } finally {
         setIsTodoListLoading(false);
       }
@@ -94,6 +109,7 @@ function TodosPage({ token }) {
           todo.id === newTodo.id ? savedTodo : todo,
         ),
       );
+      invalidateCache();
     } catch (error) {
       setTodoList((prevTodoList) =>
         prevTodoList.filter((todo) => todo.id !== newTodo.id),
@@ -128,6 +144,7 @@ function TodosPage({ token }) {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
+      invalidateCache();
     } catch (error) {
       setTodoList((prevTodoList) =>
         prevTodoList.map((todo) => {
@@ -169,6 +186,7 @@ function TodosPage({ token }) {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
+      invalidateCache();
     } catch (error) {
       setTodoList((prevTodoList) =>
         prevTodoList.map((todo) => {
@@ -193,18 +211,39 @@ function TodosPage({ token }) {
           </button>
         </div>
       )}
+      {filterError && (
+        <div>
+          <p>{filterError}</p>
+          <button onClick={() => setFilterError("")}>Clear Filter Error</button>
+          <button
+            onClick={() => {
+              setFilterTerm("");
+              setSortBy("createdAt");
+              setSortDirection("desc");
+              setFilterError("");
+            }}
+            style={{ marginLeft: "10px" }}
+          >
+            Reset Filters
+          </button>
+        </div>
+      )}
       <SortBy
         sortBy={sortBy}
         sortDirection={sortDirection}
         onSortByChange={setSortBy}
         onSortDirectionChange={setSortDirection}
       />
-      <FilterInput filterTerm={debouncedFilterTerm} onFilterChange={handleFilterChange} />
+      <FilterInput
+        filterTerm={debouncedFilterTerm}
+        onFilterChange={handleFilterChange}
+      />
       <TodoForm onAddTodo={addTodo} />
       <TodoList
         todoList={todoList}
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
+        dataVersion={dataVersion}
       />
     </>
   );
