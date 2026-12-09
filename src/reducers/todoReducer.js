@@ -43,7 +43,7 @@ export function todoReducer(state, action) {
     case TODO_ACTIONS.FETCH_START:
       return {
         ...state,
-        isTodoListLoading: false,
+        isTodoListLoading: true,
         error: "",
         filterError: "",
       };
