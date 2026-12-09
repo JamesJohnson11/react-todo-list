@@ -23,6 +23,7 @@ export const TODO_ACTIONS = {
   SET_SORT: "SET_SORT",
   SET_FILTER: "SET_FILTER",
   CLEAR_ERROR: "CLEAR_ERROR",
+  CLEAR_FILTER_ERROR: "CLEAR_FILTER_ERROR",
   RESET_FILTERS: "RESET_FILTERS",
 };
 
@@ -74,7 +75,9 @@ export function todoReducer(state, action) {
       return {
         ...state,
         todoList: state.todoList.map((todo) =>
-          todo.id === action.payload.tempId ? action.payload.realTodo : todo,
+          todo.id === action.payload.newTodo.id
+            ? action.payload.savedTodo
+            : todo,
         ),
         dataVersion: state.dataVersion + 1,
       };
@@ -83,7 +86,7 @@ export function todoReducer(state, action) {
       return {
         ...state,
         todoList: state.todoList.filter(
-          (todo) => todo.id !== action.payload.tempId,
+          (todo) => todo.id !== action.payload.newTodo.id,
         ),
         error: action.payload.message,
       };
@@ -150,10 +153,16 @@ export function todoReducer(state, action) {
       };
 
     case TODO_ACTIONS.CLEAR_ERROR:
-      return { 
-        ...state, 
-        error: "" 
-    };
+      return {
+        ...state,
+        error: "",
+      };
+
+    case TODO_ACTIONS.CLEAR_FILTER_ERROR:
+      return {
+        ...state,
+        filterError: "",
+      };
 
     case TODO_ACTIONS.RESET_FILTERS:
       return {
@@ -163,12 +172,6 @@ export function todoReducer(state, action) {
         sortDirection: "asc",
         filterError: "",
       };
-
-      case TODO_ACTIONS.CLEAR_FILTER_ERROR:
-        return {
-          ...state,
-          filterError: "",
-        };
 
     default:
       throw new Error(`Unknown action type: ${action.type}`);
