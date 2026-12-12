@@ -1,0 +1,89 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "../contexts/AuthContext.jsx";
+
+function ProfilePage() {
+  const { email, token } = useAuth();
+  const [todoStats, setTodoStats] = useState({
+    total: 0,
+    completed: 0,
+    active: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchTodoStats() {
+      if (!token) return;
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const options = {
+          method: "GET",
+          headers: { "X-CSRF-TOKEN": token },
+          credentials: "include",
+        };
+
+        const response = await fetch("/api/tasks", options);
+
+        if (response.status === 401) {
+          throw new Error("Unauthorized access: User not authorized to view this page.");
+        }
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch todo task list");
+        }
+
+        const todos = await response.json();
+        const total = todos.tasks.length;
+        const completed = todos.tasks.filter((todo) => todo.isCompleted).length;
+        const active = total - completed;
+
+        setTodoStats({ total, completed, active });
+      } catch (err) {
+        setError(`Error loading statistics: ${err.message}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTodoStats();
+  }, [token]);
+
+  const percentageCompleted =
+    todoStats.total > 0
+      ? Math.round((todoStats.completed / todoStats.total) * 100)
+      : 0;
+
+  const percentageOutstanding =
+    todoStats.total > 0
+      ? Math.round((todoStats.active / todoStats.total) * 100)
+      : 0;
+
+  return (
+    <div>
+      <h2>Your Profile</h2>
+      <p>User logged in under {email || "Not available"}</p>
+
+      <h3>Your Todo Stats</h3>
+      {loading && <p>Loading statistics...</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {!loading && !error && (
+        <div>
+          <p>Total tasks: {todoStats.total}</p>
+          <p>Completed tasks: {todoStats.completed}</p>
+          <p>Active tasks: {todoStats.active}</p>
+          {todoStats.total > 0 && (
+            <p>Percentage of Tasks Completed: {percentageCompleted}%</p>
+          )}
+          {todoStats.total > 0 && (
+            <p>Percentage of Tasks Outstanding: {percentageOutstanding}%</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default ProfilePage;
