@@ -1,15 +1,15 @@
-import TodoList from "./TodoList/TodoList";
-import TodoForm from "./TodoForm";
-import SortBy from "../../shared/SortBy";
-import FilterInput from "../../shared/FilterInput";
-import useDebounce from "../../utils/useDebounce";
+import TodoList from "../features/Todos/TodoList/TodoList.jsx";
+import TodoForm from "../features/Todos/TodoForm.jsx";
+import SortBy from "../shared/SortBy.jsx";
+import FilterInput from "../shared/FilterInput.jsx";
+import useDebounce from "../utils/useDebounce.js";
 import {
   todoReducer,
   initialTodoState,
   TODO_ACTIONS,
-} from "../../reducers/todoReducer";
+} from "../reducers/todoReducer.js";
 import { useReducer, useEffect } from "react";
-import { useAuth } from "../../contexts/AuthContext.jsx";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
