@@ -4,9 +4,13 @@ import { useAuth } from "../contexts/AuthContext.jsx";
 function ProfilePage() {
   const { email, token } = useAuth();
   const [todoStats, setTodoStats] = useState({
-    total: 0,
-    completed: 0,
-    active: 0,
+    totalTodos: 0,
+    completedTodos: 0,
+    activeTodos: 0,
+    username: "",
+    mediumPriorityTodos: 0,
+    highPriorityTodos: 0,
+    lowPriorityTodos: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -28,7 +32,9 @@ function ProfilePage() {
         const response = await fetch("/api/tasks", options);
 
         if (response.status === 401) {
-          throw new Error("Unauthorized access: User not authorized to view this page.");
+          throw new Error(
+            "Unauthorized access: User not authorized to view this page.",
+          );
         }
 
         if (!response.ok) {
@@ -36,11 +42,32 @@ function ProfilePage() {
         }
 
         const todos = await response.json();
-        const total = todos.tasks.length;
-        const completed = todos.tasks.filter((todo) => todo.isCompleted).length;
-        const active = total - completed;
+        const totalTodos = todos.tasks.length;
+        const completedTodos = todos.tasks.filter(
+          (todo) => todo.isCompleted,
+        ).length;
+        const activeTodos = totalTodos - completedTodos;
 
-        setTodoStats({ total, completed, active });
+        const mediumPriorityTodos = todos.tasks.filter(
+          (todo) => todo.priority === "medium",
+        ).length;
+        const highPriorityTodos = todos.tasks.filter(
+          (todo) => todo.priority === "high",
+        ).length;
+        const lowPriorityTodos = todos.tasks.filter(
+          (todo) => todo.priority === "low",
+        ).length;
+        const username = todos.tasks[0].User?.name || "";
+
+        setTodoStats({
+          totalTodos,
+          completedTodos,
+          activeTodos,
+          username,
+          mediumPriorityTodos,
+          highPriorityTodos,
+          lowPriorityTodos,
+        });
       } catch (err) {
         setError(`Error loading statistics: ${err.message}`);
       } finally {
@@ -52,34 +79,39 @@ function ProfilePage() {
   }, [token]);
 
   const percentageCompleted =
-    todoStats.total > 0
-      ? Math.round((todoStats.completed / todoStats.total) * 100)
+    todoStats.totalTodos > 0
+      ? Math.round((todoStats.completedTodos / todoStats.totalTodos) * 100)
       : 0;
 
   const percentageOutstanding =
-    todoStats.total > 0
-      ? Math.round((todoStats.active / todoStats.total) * 100)
+    todoStats.totalTodos > 0
+      ? Math.round((todoStats.activeTodos / todoStats.totalTodos) * 100)
       : 0;
 
   return (
     <div>
       <h2>Your Profile</h2>
-      <p>User logged in under {email || "Not available"}</p>
+      <p>
+        User, {todoStats.username}, logged in under {email || "Not available"}
+      </p>
 
       <h3>Your Todo Stats</h3>
       {loading && <p>Loading statistics...</p>}
       {error && <p style={{ color: "red" }}>{error}</p>}
       {!loading && !error && (
         <div>
-          <p>Total tasks: {todoStats.total}</p>
-          <p>Completed tasks: {todoStats.completed}</p>
-          <p>Active tasks: {todoStats.active}</p>
-          {todoStats.total > 0 && (
+          <p>Total tasks: {todoStats.totalTodos}</p>
+          <p>Completed tasks: {todoStats.completedTodos}</p>
+          <p>Active tasks: {todoStats.activeTodos}</p>
+          {todoStats.totalTodos > 0 && (
             <p>Percentage of Tasks Completed: {percentageCompleted}%</p>
           )}
-          {todoStats.total > 0 && (
+          {todoStats.totalTodos > 0 && (
             <p>Percentage of Tasks Outstanding: {percentageOutstanding}%</p>
           )}
+          <p>High Priority Tasks: {todoStats.highPriorityTodos}</p>
+          <p>Medium Priority Tasks: {todoStats.mediumPriorityTodos}</p>
+          <p>Low Priority Tasks: {todoStats.lowPriorityTodos}</p>
         </div>
       )}
     </div>
