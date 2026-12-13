@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router";
+import StatusFilter from "../shared/StatusFilter";
 import TodoList from "../features/Todos/TodoList/TodoList.jsx";
 import TodoForm from "../features/Todos/TodoForm.jsx";
 import SortBy from "../shared/SortBy.jsx";
@@ -13,6 +15,7 @@ import { useAuth } from "../contexts/AuthContext.jsx";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
+  const [searchParams, setSearchParams] = useSearchParams();
   const { token } = useAuth();
 
   const {
@@ -34,6 +37,9 @@ function TodosPage() {
       payload: { filterTerm: newTerm },
     });
   };
+
+  const statusFilter = searchParams.get("status") || "all";
+  
 
   useEffect(() => {
     async function fetchTodos() {
@@ -75,8 +81,10 @@ function TodosPage() {
         });
       } catch (error) {
         const isFilterError =
-          Boolean(debouncedFilterTerm) || sortBy !== 'createdAt' || sortDirection !== 'asc';
-        
+          Boolean(debouncedFilterTerm) ||
+          sortBy !== "createdAt" ||
+          sortDirection !== "asc";
+
         if (isFilterError) {
           dispatch({
             type: TODO_ACTIONS.FETCH_ERROR,
@@ -252,6 +260,7 @@ function TodosPage() {
           })
         }
       />
+      <StatusFilter />
       <FilterInput
         filterTerm={filterTerm}
         onFilterChange={handleFilterChange}
@@ -262,6 +271,7 @@ function TodosPage() {
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
         dataVersion={dataVersion}
+        statusFilter={statusFilter}
       />
     </>
   );
