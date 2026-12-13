@@ -20,13 +20,16 @@ function ProfilePage() {
         setLoading(true);
         setError("");
 
-        const options = {
+        const params = new URLSearchParams({
+          page: "0",
+          limit: "99",
+        });
+
+        const response = await fetch(`/api/tasks?${params.toString()}`, {
           method: "GET",
           headers: { "X-CSRF-TOKEN": token },
           credentials: "include",
-        };
-
-        const response = await fetch("/api/tasks", options);
+        });
 
         if (response.status === 401) {
           throw new Error("Unauthorized");
@@ -42,7 +45,7 @@ function ProfilePage() {
         const total = todos.tasks.length;
         const completed = todos.tasks.filter((todo) => todo.isCompleted).length;
         const active = total - completed;
-        const username = todos.tasks[0].User?.name || "Guest";
+        const username = todos.tasks[0]?.User?.name || "Guest";
 
         setTodoStats({ total, completed, active, username });
       } catch (err) {
@@ -69,7 +72,7 @@ function ProfilePage() {
     <div>
       <h2>Your Profile</h2>
       <p>
-        User, {todoStats.username}, logged in under {email || "Not available"}
+        User, {todoStats.username}, logged in under {email || "Not available"}.
       </p>
 
       <h3>Your Todo Stats</h3>
