@@ -42,8 +42,9 @@ function ProfilePage() {
         const total = todos.tasks.length;
         const completed = todos.tasks.filter((todo) => todo.isCompleted).length;
         const active = total - completed;
+        const username = todos.tasks[0].User?.name || "Guest";
 
-        setTodoStats({ total, completed, active });
+        setTodoStats({ total, completed, active, username });
       } catch (err) {
         setError(`Error loading statistics: ${err.message}`);
       } finally {

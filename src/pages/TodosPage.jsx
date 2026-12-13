@@ -15,7 +15,7 @@ import { useAuth } from "../contexts/AuthContext.jsx";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { token } = useAuth();
 
   const {
@@ -39,7 +39,6 @@ function TodosPage() {
   };
 
   const statusFilter = searchParams.get("status") || "all";
-  
 
   useEffect(() => {
     async function fetchTodos() {
