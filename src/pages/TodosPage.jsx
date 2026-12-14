@@ -1,18 +1,21 @@
-import TodoList from "./TodoList/TodoList";
-import TodoForm from "./TodoForm";
-import SortBy from "../../shared/SortBy";
-import FilterInput from "../../shared/FilterInput";
-import useDebounce from "../../utils/useDebounce";
+import { useSearchParams } from "react-router";
+import StatusFilter from "../shared/StatusFilter";
+import TodoList from "../features/Todos/TodoList/TodoList.jsx";
+import TodoForm from "../features/Todos/TodoForm.jsx";
+import SortBy from "../shared/SortBy.jsx";
+import FilterInput from "../shared/FilterInput.jsx";
+import useDebounce from "../utils/useDebounce.js";
 import {
   todoReducer,
   initialTodoState,
   TODO_ACTIONS,
-} from "../../reducers/todoReducer";
+} from "../reducers/todoReducer.js";
 import { useReducer, useEffect } from "react";
-import { useAuth } from "../../contexts/AuthContext.jsx";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
+  const [searchParams, setSearchParams] = useSearchParams();
   const { token } = useAuth();
 
   const {
@@ -35,6 +38,25 @@ function TodosPage() {
     });
   };
 
+  const statusFilter = searchParams.get("status") || "all";
+
+  // Filter the todoList prior to pagination based on the statusFilter
+  const filteredTodos = todoList.filter((todo) => {
+    if (statusFilter === "active") return !todo.isCompleted;
+    if (statusFilter === "completed") return todo.isCompleted;
+    return true;
+  });
+
+  const pageParam = parseInt(searchParams.get("page") ?? "0", 10);
+  const limitParam = parseInt(searchParams.get("limit") ?? "10", 10);
+  const limit = Number.isFinite(limitParam) && limitParam > 1 ? limitParam : 10;
+  const rawPage = Number.isFinite(pageParam) && pageParam >= 1 ? pageParam : 1;
+
+  const totalPages = Math.max(1, Math.ceil(filteredTodos.length / limit));
+  const currentPage = Math.min(rawPage, totalPages);
+  const startIndex = (currentPage - 1) * limit;
+  const paginatedTodos = filteredTodos.slice(startIndex, startIndex + limit);
+
   useEffect(() => {
     async function fetchTodos() {
       dispatch({ type: TODO_ACTIONS.FETCH_START });
@@ -43,22 +65,19 @@ function TodosPage() {
         const paramsObject = {
           sortBy,
           sortDirection,
-          limit: 100,
+          page: "0",
+          limit: "99",
         };
         if (debouncedFilterTerm) {
           paramsObject.find = debouncedFilterTerm;
         }
         const params = new URLSearchParams(paramsObject);
 
-        const options = {
+        const response = await fetch(`/api/tasks?${params.toString()}`, {
           method: "GET",
-          headers: {
-            "X-CSRF-TOKEN": token,
-          },
+          headers: { "X-CSRF-TOKEN": token },
           credentials: "include",
-        };
-
-        const response = await fetch(`/api/tasks?${params}`, options);
+        });
 
         if (response.status === 401) {
           throw new Error("Unauthorized: Invalid or expired token.");
@@ -75,8 +94,10 @@ function TodosPage() {
         });
       } catch (error) {
         const isFilterError =
-          Boolean(debouncedFilterTerm) || sortBy !== 'createdAt' || sortDirection !== 'asc';
-        
+          Boolean(debouncedFilterTerm) ||
+          sortBy !== "createdAt" ||
+          sortDirection !== "asc";
+
         if (isFilterError) {
           dispatch({
             type: TODO_ACTIONS.FETCH_ERROR,
@@ -204,6 +225,14 @@ function TodosPage() {
     }
   }
 
+  const handlePageChange = (nextPage) => {
+    const safePage = Math.min(Math.max(1, nextPage), totalPages);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("page", String(safePage));
+    nextParams.set("limit", String(limit));
+    setSearchParams(nextParams);
+  };
+
   return (
     <>
       {isTodoListLoading && <p>Loading your todo list...</p>}
@@ -252,17 +281,38 @@ function TodosPage() {
           })
         }
       />
+      <StatusFilter />
       <FilterInput
         filterTerm={filterTerm}
         onFilterChange={handleFilterChange}
       />
       <TodoForm onAddTodo={addTodo} />
       <TodoList
-        todoList={todoList}
+        todoList={paginatedTodos}
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
         dataVersion={dataVersion}
+        statusFilter={statusFilter}
       />
+      <div>
+        <button
+          type="button"
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage <= 1}
+        >
+          Previous
+        </button>
+        <span>
+          Page {currentPage} of {totalPages}
+        </span>
+        <button
+          type="button"
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+        >
+          Next
+        </button>
+      </div>
     </>
   );
 }
