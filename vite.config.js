@@ -1,34 +1,34 @@
-import { defineConfig, loadEnv } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/ for more info about configuration options
 export default ({ mode }) => {
-  const env = loadEnv(mode, '.', '');
+  const env = loadEnv(mode, ".", "");
 
   return defineConfig({
     plugins: [react(), tailwindcss()],
     server: {
       port: 3001,
       proxy: {
-        '/api': {
+        "/api": {
           target: env.VITE_TARGET,
           secure: false,
           changeOrigin: true,
           configure: (proxy) => {
-            proxy.on('proxyRes', (proxyRes) => {
-              const cookies = proxyRes.headers['set-cookie'];
+            proxy.on("proxyRes", (proxyRes) => {
+              const cookies = proxyRes.headers["set-cookie"];
 
               if (!cookies) {
                 return;
               }
 
               const cookieArray = Array.isArray(cookies) ? cookies : [cookies];
-              proxyRes.headers['set-cookie'] = cookieArray.map((cookie) =>
+              proxyRes.headers["set-cookie"] = cookieArray.map((cookie) =>
                 cookie
-                  .replace(/; *Secure/gi, '')
-                  .replace(/; *SameSite=None/gi, '')
-                  .replace(/; *Domain=[^;]+/gi, '')
+                  .replace(/; *Secure/gi, "")
+                  .replace(/; *SameSite=None/gi, "")
+                  .replace(/; *Domain=[^;]+/gi, ""),
               );
             });
           },
