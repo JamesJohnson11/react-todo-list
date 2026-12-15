@@ -14,9 +14,9 @@ function Header() {
                        backdrop-blur-md"
     >
       <div
-        className="mx-auto flex max-w-6xl flex-wrap
-                      items-center justify-between gap-4
-                      px-4 py-4 sm:px-6 lg:px-8"
+        className="flex w-full flex-wrap
+                items-center justify-between gap-4
+                px-4 py-4 sm:px-6 lg:px-8"
       >
         <div className="flex items-center gap-3">
           <div
@@ -27,8 +27,12 @@ function Header() {
             <ListChecks size={23} />
           </div>
           <div>
-            <h1 className="text-lg font-bold
-                           tracking-tight text-slate-900">{username}'s Todo List</h1>
+            <h1
+              className="text-lg font-bold
+                           tracking-tight text-slate-900"
+            >
+              {username}'s Todo List
+            </h1>
             <p className="text-xs text-slate-500">Personal workspace</p>
           </div>
         </div>
