@@ -25,7 +25,7 @@ function TodoForm({ onAddTodo }) {
     >
       <TextInputWithLabel
         elementId="todoTitle"
-        labelText="Create a todo"
+        labelText="Todo name"
         ref={inputRef}
         onChange={(event) => setWorkingTodoTitle(event.target.value)}
         value={workingTodoTitle}

@@ -80,8 +80,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
                 checked={false}
                 onChange={() => onCompleteTodo(todo.id)}
                 aria-label={`Complete ${todo.title}`}
-                className="h-5 w-5 shrink-0 cursor-pointer
-               accent-cyan-600"
+                className="h-5 w-5 shrink-0 cursor-pointer accent-cyan-600"
               />
             )}
 

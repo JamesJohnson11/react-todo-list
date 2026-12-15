@@ -305,38 +305,16 @@ function TodosPage() {
             className="mb-2 text-xs font-semibold uppercase
                   tracking-widest text-cyan-700"
           >
-            Your workspace
+            Workspace
           </p>
 
           <h2
             className="text-3xl font-bold tracking-tight
                    text-slate-900"
           >
-            My Tasks
+            My Todos
           </h2>
         </div>
-
-        {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {stats.map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="card">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">{label}</p>
-
-                <div className={`rounded-lg p-2.5 ${color}`}>
-                  <Icon size={20} />
-                </div>
-              </div>
-
-              <p
-                className="mt-3 text-3xl font-bold
-                    tracking-tight text-slate-900
-                    tabular-nums"
-              >
-                {value}
-              </p>
-            </div>
-          ))}
-        </div> */}
         <div className="card space-y-5">
           <div
             className="flex flex-col gap-4
@@ -370,7 +348,7 @@ function TodosPage() {
 
           <div className="card">
             <div className="mb-5">
-              <h3 className="section-title">Create a task</h3>
+              <h3 className="section-title">Create a todo</h3>
 
               <p className="mt-1 text-sm text-slate-500">
                 Add something you want to accomplish.
