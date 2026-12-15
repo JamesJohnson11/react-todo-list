@@ -18,7 +18,7 @@ function Logoff() {
 
   return (
     <button type="button" onClick={handleLogoff} className="btn-secondary">
-      <LogOut size={16} />
+      <LogOut size={16} aria-hidden="true" />
       <span>Log off</span>
     </button>
   );

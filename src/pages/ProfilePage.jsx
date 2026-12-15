@@ -71,30 +71,34 @@ function ProfilePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="page-title">User Profile</h2>
+        <h1 className="page-title">User Profile</h1>
+        <p className="page-description">
+          View your todo stats and track your productivity.
+        </p>
       </div>
       <div className="card flex items-center gap-4">
         <div
+          aria-hidden="true"
           className="flex h-16 w-16 shrink-0
-                      items-center justify-center
-                      rounded-full bg-slate-100
-                      text-2xl font-bold text-slate-600"
+                   items-center justify-center
+                   rounded-full bg-primary-100
+                   text-2xl font-bold text-primary-800"
         >
           {(todoStats.username || email || "U").charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h3 className="text-xl font-semibold">
+          <h2 className="section-title">
             {todoStats.username || "Your account"}
-          </h3>
+          </h2>
 
-          <p className="break-all text-sm text-slate-500">
+          <p className="break-all text-sm text-slate-600">
             {email || "Not available"}
           </p>
         </div>
       </div>
       {loading && (
-        <div role="status" className="card animate-pulse">
-          <p className="text-sm text-slate-500">Loading statistics...</p>
+        <div role="status" className="card">
+          <p className="text-sm text-slate-600">Loading statistics...</p>
         </div>
       )}
       {error && (
@@ -102,47 +106,59 @@ function ProfilePage() {
           {error}
         </p>
       )}
-      <h3 className="text-xl font-semibold">Your Todo Stats</h3>
+      <h2 className="text-xl font-semibold">Your Todo Stats</h2>
       {!loading && !error && (
         <>
           <div
-            className="grid grid-cols-1 gap-4
-                        sm:grid-cols-3"
+            className="grid grid-cols-1
+                     gap-4 sm:grid-cols-3"
           >
             <div className="card">
-              <p className="text-sm text-slate-500">Total todos:</p>
-              <p className="mt-2 text-3xl font-bold">{todoStats.total}</p>
-            </div>
-            <div className="card">
-              <p className="text-sm text-slate-500">Completed todos:</p>
+              <p className="text-sm font-medium text-slate-600">Total todos:</p>
               <p
                 className="mt-2 text-3xl font-bold
-                          text-emerald-600"
+                         tabular-nums text-slate-900"
+              >
+                {todoStats.total}
+              </p>
+            </div>
+            <div className="card">
+              <p className="text-sm font-medium text-slate-600">
+                Completed todos:
+              </p>
+              <p
+                className="mt-2 text-3xl font-bold
+                         tabular-nums text-emerald-700"
               >
                 {todoStats.completed}
               </p>
             </div>
             <div className="card">
-              <p className="text-sm text-slate-500">Active todos:</p>
+              <p className="text-sm font-medium text-slate-600">
+                Active todos:
+              </p>
               <p
                 className="mt-2 text-3xl font-bold
-                          text-amber-600"
+                         tabular-nums text-amber-700"
               >
                 {todoStats.active}
               </p>
             </div>
           </div>
           <div className="card space-y-6">
-            <h3 className="section-title">Todo completion</h3>
+            <h2 className="section-title">Todo completion</h2>
             <div>
               <div
                 className="mb-2 flex items-center
-                            justify-between"
+                         justify-between"
               >
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-slate-600">
                   Percentage of Todos Completed
                 </span>
-                <span className="font-semibold text-emerald-600">
+                <span
+                  className="font-semibold
+                           tabular-nums text-emerald-700"
+                >
                   {percentageCompleted}%
                 </span>
               </div>
@@ -152,26 +168,33 @@ function ProfilePage() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percentageCompleted}
-                className="h-3 overflow-hidden rounded-full
-                         bg-slate-100"
+                className="h-3 overflow-hidden
+                         rounded-full bg-slate-200"
               >
                 <div
-                  className="h-full rounded-full bg-emerald-600
-                           transition-all duration-500"
-                  style={{ width: `${percentageCompleted}%` }}
+                  className="h-full rounded-full
+                           bg-emerald-700
+                           motion-safe:transition-all
+                           motion-safe:duration-500"
+                  style={{
+                    width: `${percentageCompleted}%`,
+                  }}
                 />
               </div>
             </div>
             <div>
               <div
                 className="mb-2 flex items-center
-                            justify-between"
+                         justify-between"
               >
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-slate-600">
                   Percentage of Todos Outstanding
                 </span>
 
-                <span className="font-semibold text-amber-600">
+                <span
+                  className="font-semibold
+                           tabular-nums text-amber-700"
+                >
                   {percentageOutstanding}%
                 </span>
               </div>
@@ -181,13 +204,17 @@ function ProfilePage() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percentageOutstanding}
-                className="h-3 overflow-hidden rounded-full
-                         bg-slate-100"
+                className="h-3 overflow-hidden
+                         rounded-full bg-slate-200"
               >
                 <div
-                  className="h-full rounded-full bg-amber-500
-                           transition-all duration-500"
-                  style={{ width: `${percentageOutstanding}%` }}
+                  className="h-full rounded-full
+                           bg-amber-700
+                           motion-safe:transition-all
+                           motion-safe:duration-500"
+                  style={{
+                    width: `${percentageOutstanding}%`,
+                  }}
                 />
               </div>
             </div>

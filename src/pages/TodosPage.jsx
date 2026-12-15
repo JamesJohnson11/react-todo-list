@@ -18,6 +18,8 @@ import {
   CircleCheck,
   ChevronLeft,
   ChevronRight,
+  LoaderCircle,
+  AlertCircle,
 } from "lucide-react";
 
 function TodosPage() {
@@ -240,50 +242,41 @@ function TodosPage() {
     setSearchParams(nextParams);
   };
 
-  const totalTodos = todoList.length;
-  const completedTodos = todoList.filter((todo) => todo.isCompleted).length;
-  const activeTodos = totalTodos - completedTodos;
-
-  const stats = [
-    {
-      label: "Total todos",
-      value: totalTodos,
-      icon: Layers,
-      color: "bg-slate-50 text-slate-700",
-    },
-    {
-      label: "Active todos",
-      value: activeTodos,
-      icon: Clock3,
-      color: "bg-amber-50 text-amber-600",
-    },
-    {
-      label: "Completed todos",
-      value: completedTodos,
-      icon: CircleCheck,
-      color: "bg-emerald-50 text-emerald-600",
-    },
-  ];
-
   return (
-    <>
-      <section className="space-y-6">
-        {isTodoListLoading && <p>Loading your todo list...</p>}
-        {error && (
-          <div role="alert" style={{ color: "red", marginBottom: "1rem" }}>
-            <span>{error}</span>
+    <section className="space-y-6">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-700">
+          Workspace
+        </p>
+
+        <h1 className="page-title">Todo List</h1>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="error-message flex flex-wrap items-center justify-between gap-3"
+        >
+          <p>{error}</p>
+
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
+          >
+            Clear Error
+          </button>
+        </div>
+      )}
+
+      {filterError && (
+        <div role="alert" className="error-message space-y-3">
+          <p>{filterError}</p>
+
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
-            >
-              Clear Error
-            </button>
-          </div>
-        )}
-        {filterError && (
-          <div>
-            <p>{filterError}</p>
-            <button
+              className="btn-secondary"
               onClick={() =>
                 dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })
               }
@@ -291,72 +284,78 @@ function TodosPage() {
               Clear Filter Error
             </button>
             <button
-              onClick={() => {
-                dispatch({ type: TODO_ACTIONS.RESET_FILTERS });
-              }}
-              style={{ marginLeft: "10px" }}
+              type="button"
+              className="btn-secondary"
+              onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}
             >
               Reset Filters
             </button>
           </div>
-        )}
-        <div>
-          <p
-            className="mb-2 text-xs font-semibold uppercase
-                  tracking-widest text-slate-700"
-          >
-            Workspace
-          </p>
-
-          <h2
-            className="text-3xl font-bold tracking-tight
-                   text-slate-900"
-          >
-            My Todos
-          </h2>
         </div>
-        <div className="card space-y-5">
+      )}
+
+      <div className="card space-y-5">
+        <div>
+          <h2 className="section-title">Create a todo</h2>
+          <p className="section-description">
+            Add something you want to accomplish.
+          </p>
+        </div>
+
+        <TodoForm onAddTodo={addTodo} />
+      </div>
+
+      <div className="card space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="section-title">Your todos</h2>
+          <p className="text-sm text-slate-600">{filteredTodos.length} todos</p>
+        </div>
+
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <StatusFilter />
+
+          <FilterInput
+            filterTerm={filterTerm}
+            onFilterChange={handleFilterChange}
+          />
+        </div>
+
+        <SortBy
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSortByChange={(newSortBy) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: {
+                sortBy: newSortBy,
+                sortDirection,
+              },
+            })
+          }
+          onSortDirectionChange={(newSortDirection) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: {
+                sortBy,
+                sortDirection: newSortDirection,
+              },
+            })
+          }
+        />
+
+        {isTodoListLoading ? (
           <div
-            className="flex flex-col gap-4
-                  lg:flex-row lg:items-center
-                  lg:justify-between"
+            role="status"
+            className="flex items-center justify-center gap-3 py-12 text-sm text-slate-600"
           >
-            <StatusFilter />
-            <FilterInput
-              filterTerm={filterTerm}
-              onFilterChange={handleFilterChange}
+            <LoaderCircle
+              size={22}
+              aria-hidden="true"
+              className="text-primary-700 motion-safe:animate-spin"
             />
+            Loading your todos...
           </div>
-          <div className="w-full">
-            <SortBy
-              sortBy={sortBy}
-              sortDirection={sortDirection}
-              onSortByChange={(newSortBy) =>
-                dispatch({
-                  type: TODO_ACTIONS.SET_SORT,
-                  payload: { sortBy: newSortBy, sortDirection },
-                })
-              }
-              onSortDirectionChange={(newSortDirection) =>
-                dispatch({
-                  type: TODO_ACTIONS.SET_SORT,
-                  payload: { sortBy, sortDirection: newSortDirection },
-                })
-              }
-            />
-          </div>
-
-          <div className="card">
-            <div className="mb-5">
-              <h3 className="section-title">Create a todo</h3>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Add something you want to accomplish.
-              </p>
-            </div>
-
-            <TodoForm onAddTodo={addTodo} />
-          </div>
+        ) : (
           <TodoList
             todoList={paginatedTodos}
             onCompleteTodo={completeTodo}
@@ -364,44 +363,42 @@ function TodosPage() {
             dataVersion={dataVersion}
             statusFilter={statusFilter}
           />
-          <div
-            className="flex flex-col gap-4 border-t
-                border-slate-200 pt-5
-                sm:flex-row sm:items-center
-                sm:justify-between"
-          >
-            <p className="text-sm text-slate-500">
-              Page{" "}
-              <span className="font-semibold text-slate-700">
-                {currentPage}
-              </span>{" "}
-              of{" "}
-              <span className="font-semibold text-slate-700">{totalPages}</span>
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage <= 1}
-                className="btn-secondary flex-1 sm:flex-none"
-              >
-                <ChevronLeft size={16} />
-                Previous
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage >= totalPages}
-                className="btn-secondary flex-1 sm:flex-none"
-              >
-                Next
-                <ChevronRight size={16} />
-              </button>
-            </div>
+        )}
+
+        <nav
+          aria-label="Todo pagination"
+          className="flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p aria-live="polite" className="text-sm text-slate-600">
+            {totalPages > 0
+              ? `Page ${currentPage} of ${totalPages}`
+              : "No pages to display"}
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="btn-secondary flex-1 sm:flex-none"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1 || isTodoListLoading}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+              Previous
+            </button>
+
+            <button
+              type="button"
+              className="btn-secondary flex-1 sm:flex-none"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages || isTodoListLoading}
+            >
+              Next
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
           </div>
-        </div>
-      </section>
-    </>
+        </nav>
+      </div>
+    </section>
   );
 }
 

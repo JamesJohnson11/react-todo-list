@@ -25,8 +25,9 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
 
   return (
     <li
-      className="group bg-white px-4 py-4
-                 transition-colors hover:bg-slate-50"
+      className="group bg-white px-4 py-3
+               first:rounded-t-xl last:rounded-b-xl
+               transition-colors hover:bg-slate-50"
     >
       <form
         onSubmit={handleUpdate}
@@ -34,30 +35,35 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
       >
         {isEditing ? (
           <>
-            <div className="min-w-0 flex-1">
+            <div className="w-full min-w-0 flex-1">
               <TextInputWithLabel
                 elementId={`edit-${todo.id}`}
                 labelText="Edit todo"
                 value={workingTitle}
                 onChange={handleEdit}
+                autoFocus
               />
             </div>
-            <div className="flex items-end gap-2 self-end">
+            <div
+              className="flex w-full items-center
+                       justify-end gap-2 self-end
+                       sm:w-auto"
+            >
               <button
                 type="button"
                 onClick={handleCancel}
                 className="btn-secondary"
               >
-                <X size={16} />
+                <X size={16} aria-hidden="true" />
                 Cancel
               </button>
               <button
-                type="button"
+                type="submit"
                 onClick={handleUpdate}
                 disabled={!isValidTodoTitle(workingTitle)}
                 className="btn-primary"
               >
-                <Check size={16} />
+                <Check size={16} aria-hidden="true" />
                 Update
               </button>
             </div>
@@ -66,32 +72,56 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
           <>
             {todo.isCompleted ? (
               <div
-                role="img"
-                aria-label="Completed"
-                className="flex h-5 w-5 shrink-0 items-center
-               justify-center rounded bg-slate-600
-               text-white"
+                className="flex h-11 w-11 shrink-0
+                         items-center justify-center"
               >
-                <Check size={14} strokeWidth={3} />
+                <div
+                  role="img"
+                  aria-label="Todo completed"
+                  className="flex h-5 w-5 items-center
+                           justify-center rounded
+                           bg-primary-700 text-white"
+                >
+                  <Check size={15} strokeWidth={3} aria-hidden="true" />
+                </div>
               </div>
             ) : (
-              <input
-                type="checkbox"
-                checked={false}
-                onChange={() => onCompleteTodo(todo.id)}
-                aria-label={`Complete ${todo.title}`}
-                className="h-5 w-5 shrink-0 cursor-pointer accent-slate-600"
-              />
+              <label
+                className="relative flex h-11 w-11
+                         shrink-0 cursor-pointer
+                         items-center justify-center"
+              >
+                <input
+                  type="checkbox"
+                  checked={false}
+                  onChange={() => onCompleteTodo(todo.id)}
+                  aria-label={`Complete ${todo.title}`}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-5 rounded
+                           border border-slate-500
+                           bg-white
+                           peer-hover:border-primary-700
+                           peer-focus-visible:outline-2
+                           peer-focus-visible:outline-offset-4
+                           peer-focus-visible:outline-primary-700"
+                />
+              </label>
             )}
 
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className={`min-w-0 flex-1 wrap-break-word
-                        text-left text-sm font-medium
+              aria-label={`Edit todo: ${todo.title}`}
+              className={`min-h-11 min-w-0 flex-1
+                        rounded-sm text-left
+                        text-sm font-medium
+                        wrap-break-word
                         ${
                           todo.isCompleted
-                            ? "text-slate-500 line-through"
+                            ? "text-slate-600 line-through"
                             : "text-slate-700"
                         }`}
             >
@@ -102,11 +132,9 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               type="button"
               onClick={() => setIsEditing(true)}
               aria-label={`Edit ${todo.title}`}
-              className="rounded-lg p-2 text-slate-500
-                       hover:bg-slate-50
-                       hover:text-slate-600"
+              className="btn-icon"
             >
-              <Pencil size={16} />
+              <Pencil size={17} aria-hidden="true" />
             </button>
           </>
         )}

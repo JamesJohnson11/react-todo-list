@@ -22,9 +22,10 @@ function StatusFilter() {
   return (
     <div
       role="group"
-      aria-label="Filter tasks by status"
-      className="inline-flex w-fit flex-wrap items-center
-               gap-1 rounded-lg bg-slate-100 p-1"
+      aria-label="Filter todos by status"
+      className="inline-flex w-fit flex-wrap
+               items-center gap-1 rounded-xl
+               bg-slate-100 p-1"
     >
       {[
         { value: "all", label: "All Todos" },
@@ -36,12 +37,20 @@ function StatusFilter() {
           type="button"
           onClick={() => handleStatusChange(value)}
           aria-pressed={currentStatus === value}
-          className={`rounded-md px-3 py-2 text-sm
-                    font-medium transition-colors
+          className={`min-h-11 rounded-lg
+                    border px-3 py-2
+                    text-sm transition-colors
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-primary-700
                     ${
                       currentStatus === value
-                        ? "bg-white text-slate-700 shadow-sm"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? `border-primary-700 bg-white
+                           font-semibold text-primary-700
+                           shadow-sm`
+                        : `border-transparent font-medium
+                           text-slate-600 hover:bg-slate-200
+                           hover:text-slate-900`
                     }`}
         >
           {label}

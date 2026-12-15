@@ -5,7 +5,8 @@ function SortBy({
   onSortDirectionChange,
 }) {
   return (
-    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="grid w-full grid-cols-1
+                 gap-4 sm:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-1.5">
         <label htmlFor="sortBy" className="form-label">
           Sort by
@@ -31,8 +32,8 @@ function SortBy({
           onChange={(e) => onSortDirectionChange(e.target.value)}
           className="form-input h-11 w-full cursor-pointer"
         >
-          <option value="desc">Descending</option>
           <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
         </select>
       </div>
     </div>

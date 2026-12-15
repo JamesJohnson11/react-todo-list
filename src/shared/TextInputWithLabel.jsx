@@ -9,7 +9,10 @@ function TextInputWithLabel({
   autoFocus = false,
 }) {
   return (
-    <div className={`min-w-0 w-full ${className}`}>
+    <div
+      className={`flex w-full min-w-0
+                  flex-col gap-1.5 ${className}`}
+    >
       {labelText && (
         <label htmlFor={elementId} className="form-label">
           {labelText}
@@ -24,7 +27,7 @@ function TextInputWithLabel({
         value={value}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="form-input"
+        className="form-input h-11"
       />
     </div>
   );

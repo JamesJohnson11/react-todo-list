@@ -8,9 +8,11 @@ function FilterInput({ filterTerm, onFilterChange }) {
       </label>
       <Search
         size={18}
+        aria-hidden="true"
         className="pointer-events-none absolute
-                   left-3 top-1/2 -translate-y-1/2
-                   text-slate-400"
+                   left-3 top-1/2
+                   -translate-y-1/2
+                   text-slate-600"
       />
       <input
         id="filterInput"
@@ -18,18 +20,23 @@ function FilterInput({ filterTerm, onFilterChange }) {
         value={filterTerm}
         onChange={(e) => onFilterChange(e.target.value)}
         placeholder="Search by title..."
-        className="form-input pl-10 pr-10"
+        className="form-input h-11 pl-10 pr-12"
       />
       {filterTerm && (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => onFilterChange("")}
-          className="absolute right-3 top-1/2
-                     -translate-y-1/2 text-slate-400
-                     hover:text-slate-700"
+          className="absolute right-0 top-1/2
+                     flex h-11 w-11
+                     -translate-y-1/2
+                     items-center justify-center
+                     rounded-lg text-slate-600
+                     hover:text-primary-700
+                     focus-visible:outline-2
+                     focus-visible:outline-primary-700"
         >
-          <X size={16} />
+          <X size={18} aria-hidden="true" />
         </button>
       )}
     </div>

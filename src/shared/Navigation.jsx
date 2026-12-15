@@ -2,12 +2,17 @@ import { NavLink } from "react-router";
 import { useAuth } from "../contexts/AuthContext.jsx";
 
 function navLinkStyle({ isActive }) {
-  return `rounded-lg px-3 py-2 text-sm font-medium
+  return `
+    inline-flex min-h-11 items-center justify-center
+    rounded-lg px-3 py-2 text-sm font-medium
     transition-colors duration-200
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-primary-700
     ${
       isActive
-        ? "bg-slate-50 text-slate-700"
-        : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+        ? "bg-primary-50 text-primary-700 font-semibold"
+        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
     }`;
 }
 
@@ -15,10 +20,8 @@ function Navigation() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <nav>
-      <ul
-        style={{ listStyle: "none", display: "flex", gap: "1rem", padding: 0 }}
-      >
+    <nav aria-label="Main navigation">
+      <ul className="flex flex-wrap items-center gap-1">
         <li>
           <NavLink to="/about" className={navLinkStyle}>
             About

@@ -23,23 +23,27 @@ function TodoForm({ onAddTodo }) {
       className="flex flex-col gap-3 sm:flex-row
                sm:items-end"
     >
-      <TextInputWithLabel
-        elementId="todoTitle"
-        labelText="Todo name"
-        ref={inputRef}
-        onChange={(event) => setWorkingTodoTitle(event.target.value)}
-        value={workingTodoTitle}
-        placeholder="What would you like to add to your list of tasks to do?"
-        className="flex-1"
-      />
-      <button
-        type="submit"
-        disabled={!isValidTodoTitle(workingTodoTitle)}
-        className="btn-primary shrink-0"
-      >
-        <Plus size={18} />
-        Add Todo
-      </button>
+      <div className="min-w-0 flex-1">
+        <TextInputWithLabel
+          elementId="todoTitle"
+          labelText="Todo name"
+          ref={inputRef}
+          onChange={(event) => setWorkingTodoTitle(event.target.value)}
+          value={workingTodoTitle}
+          placeholder="What would you like to add to your list of tasks to do?"
+        />
+      </div>
+
+      <div className="shrink-0">
+        <button
+          type="submit"
+          disabled={!isValidTodoTitle(workingTodoTitle)}
+          className="btn-primary h-11 w-full sm:w-auto"
+        >
+          <Plus size={18} />
+          Add Todo
+        </button>
+      </div>
     </form>
   );
 }
