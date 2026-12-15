@@ -1,37 +1,122 @@
+import {
+  ListPlus,
+  CircleCheck,
+  ListFilter,
+  ArrowDownUp,
+  Pencil,
+  Search,
+} from "lucide-react";
+
+const features = [
+  {
+    icon: ListPlus,
+    title: "Task management",
+    description: "Create todos and organize your daily work.",
+  },
+  {
+    icon: CircleCheck,
+    title: "Progress tracking",
+    description: "Mark todos complete and monitor your productivity.",
+  },
+  {
+    icon: ListFilter,
+    title: "Todo filtering",
+    description: "View all, active, or completed todos.",
+  },
+  {
+    icon: ArrowDownUp,
+    title: "Flexible sorting",
+    description: "Sort by todo title or creation date.",
+  },
+  {
+    icon: Pencil,
+    title: "Todo editing",
+    description: "Update existing todos as needed.",
+  },
+  {
+    icon: Search,
+    title: "Todo search",
+    description: "Quickly find the todo you're looking for.",
+  },
+];
+
 function AboutPage() {
   return (
-    <>
-      <h1>About This Todo App</h1>
-      <p>
-        This application was built as part of Code the Dream's course on React.
-      </p>
-      <p>
-        It is a simple to-do list application that allows users to create,
-        manage, and track their tasks. <br />
-        Users can create new to-do items, mark them as complete, and delete them
-        when no longer needed. <br />
-        Additionally, users can filter their to-do items by status (all, active,
-        completed) and sort them by title or <br />
-        date/time created. Overall, this application provides a clean and
-        intuitive interface for managing to-do lists.
-      </p>
-      <h2>Application Features</h2>
-      <ul>
-        <li>Create and manage to-do items</li>
-        <li>Mark items as complete</li>
-        <li>Delete items</li>
-        <li>Filter items by status</li>
-        <li>Edit existing items</li>
-        <li>List items in ascending or descending order</li>
-        <li>Sort items by title or date/time created</li>
-      </ul>
-      <h2>Technologies Used</h2>
-      <ul>
-        <li>React</li>
-        <li>React Router</li>
-        <li>Vite</li>
-      </ul>
-    </>
+    <section className="space-y-10">
+      <div className="max-w-2xl py-6">
+        <p
+          className="mb-3 text-xs font-semibold uppercase
+                      tracking-widest text-cyan-600"
+        >
+          About this project
+        </p>
+
+        <h2
+          className="text-4xl font-bold tracking-tight
+                       text-slate-900 sm:text-5xl"
+        >
+          More organization.
+          <br />
+          More productivity.
+        </h2>
+
+        <p className="mt-5 leading-relaxed text-slate-500">
+          Barry's Todo List is a simple yet intuitive productivity application
+          built as part of Code the Dream's React course.
+        </p>
+      </div>
+
+      <div>
+        <h3 className="section-title mb-4">Application features</h3>
+
+        <div
+          className="grid grid-cols-1 gap-4
+                        sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {features.map(({ icon: Icon, title, description }) => (
+            <div key={title} className="card transition-shadow hover:shadow-md">
+              <div
+                className="mb-4 w-fit rounded-xl
+                              bg-cyan-50 p-3
+                              text-cyan-600"
+              >
+                <Icon size={24} />
+              </div>
+
+              <h4 className="font-semibold">{title}</h4>
+
+              <p
+                className="mt-2 text-sm leading-relaxed
+                            text-slate-500"
+              >
+                {description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 className="section-title mb-4">
+          Built with the following technologies:
+        </h3>
+
+        <div className="flex flex-wrap gap-2">
+          {["React", "React Router", "Vite", "Tailwind CSS", "Lucide"].map(
+            (technology) => (
+              <span
+                key={technology}
+                className="rounded-lg bg-slate-100
+                           px-3 py-2 text-sm font-medium
+                           text-slate-600"
+              >
+                {technology}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
