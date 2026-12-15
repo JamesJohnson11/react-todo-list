@@ -61,8 +61,11 @@ function AboutPage() {
         </h2>
 
         <p className="mt-5 leading-relaxed text-slate-500">
-          Barry's Todo List is a simple yet intuitive productivity application
-          built as part of Code the Dream's React course.
+          Barry's Todo List has a component based frontend architecture with
+          centralized authentication, reducer patterns for state management,
+          client-side routing, and REST API integration. It is an intuitive
+          productivity application built as part of Code the Dream's React
+          coursework.
         </p>
       </div>
 
@@ -102,18 +105,26 @@ function AboutPage() {
         </h3>
 
         <div className="flex flex-wrap gap-2">
-          {["React", "React Router", "Vite", "Tailwind CSS", "Lucide"].map(
-            (technology) => (
-              <span
-                key={technology}
-                className="rounded-lg bg-slate-100
+          {[
+            "JavaScript",
+            "React",
+            "React Router",
+            "React Hooks",
+            "Context API",
+            "Vite",
+            "Tailwind CSS",
+            "Lucide",
+            "ESLint",
+          ].map((technology) => (
+            <span
+              key={technology}
+              className="rounded-lg bg-slate-100
                            px-3 py-2 text-sm font-medium
                            text-slate-600"
-              >
-                {technology}
-              </span>
-            ),
-          )}
+            >
+              {technology}
+            </span>
+          ))}
         </div>
       </div>
     </section>
