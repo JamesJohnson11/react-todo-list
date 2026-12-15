@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import TodoListItem from "./TodoListItem.jsx";
+import { ClipboardList } from "lucide-react";
 
 function TodoList({
   todoList,
@@ -42,9 +43,31 @@ function TodoList({
   };
 
   return filteredTodoList.todos.length === 0 ? (
-    <p>{getEmptyMessage()}</p>
+    <div
+      className="flex flex-col items-center
+                  rounded-xl border border-dashed
+                  border-slate-200 bg-slate-50
+                  px-6 py-12 text-center"
+    >
+      <div
+        className="mb-4 rounded-2xl bg-indigo-50
+                    p-4 text-indigo-600"
+      >
+        <ClipboardList size={30} />
+      </div>
+
+      <h3 className="font-semibold text-slate-900">No tasks to display</h3>
+
+      <p className="mt-2 max-w-sm text-sm text-slate-500">
+        {getEmptyMessage()}
+      </p>
+    </div>
   ) : (
-    <ul>
+    <ul
+      className="divide-y divide-slate-100
+                 overflow-hidden rounded-xl
+                 border border-slate-200"
+    >
       {filteredTodoList.todos.map((todo) => (
         <TodoListItem
           key={todo.id}
