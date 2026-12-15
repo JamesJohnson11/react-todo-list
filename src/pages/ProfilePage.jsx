@@ -69,29 +69,140 @@ function ProfilePage() {
       : 0;
 
   return (
-    <div>
-      <h2>Your Profile</h2>
-      <p>
-        User, {todoStats.username}, logged in under {email || "Not available"}.
-      </p>
+    <section className="space-y-6">
+      <div>
+        <h2 className="page-title">Your Profile</h2>
+        {todoStats.username && (
+          <p className="page-description">
+            User, {todoStats.username}, logged in under {email}.
+          </p>
+        )}
+        {!todoStats.username && (
+          <p style={{ color: "red" }}>Email unavailable.</p>
+        )}
+      </div>
+      <div className="card flex items-center gap-4">
+        <div
+          className="flex h-16 w-16 shrink-0
+                      items-center justify-center
+                      rounded-full bg-cyan-100
+                      text-2xl font-bold text-cyan-600"
+        >
+          {(todoStats.username || email || "U").charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-xl font-semibold">
+            {todoStats.username || "Your account"}
+          </h3>
 
-      <h3>Your Todo Stats</h3>
-      {loading && <p>Loading statistics...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {!loading && !error && (
-        <div>
-          <p>Total tasks: {todoStats.total}</p>
-          <p>Completed tasks: {todoStats.completed}</p>
-          <p>Active tasks: {todoStats.active}</p>
-          {todoStats.total > 0 && (
-            <p>Percentage of Tasks Completed: {percentageCompleted}%</p>
-          )}
-          {todoStats.total > 0 && (
-            <p>Percentage of Tasks Outstanding: {percentageOutstanding}%</p>
-          )}
+          <p className="break-all text-sm text-slate-500">
+            {email || "Not available"}
+          </p>
+        </div>
+      </div>
+      {loading && (
+        <div role="status" className="card animate-pulse">
+          <p className="text-sm text-slate-500">Loading statistics...</p>
         </div>
       )}
-    </div>
+      {error && (
+        <p role="alert" className="error-message">
+          {error}
+        </p>
+      )}
+      <h3 className="text-xl font-semibold">Your Todo Stats</h3>
+      {!loading && !error && (
+        <>
+          <div
+            className="grid grid-cols-1 gap-4
+                        sm:grid-cols-3"
+          >
+            <div className="card">
+              <p className="text-sm text-slate-500">Total todos:</p>
+              <p className="mt-2 text-3xl font-bold">{todoStats.total}</p>
+            </div>
+            <div className="card">
+              <p className="text-sm text-slate-500">Completed todos:</p>
+              <p
+                className="mt-2 text-3xl font-bold
+                          text-emerald-600"
+              >
+                {todoStats.completed}
+              </p>
+            </div>
+            <div className="card">
+              <p className="text-sm text-slate-500">Active todos:</p>
+              <p
+                className="mt-2 text-3xl font-bold
+                          text-amber-600"
+              >
+                {todoStats.active}
+              </p>
+            </div>
+          </div>
+          <div className="card space-y-6">
+            <h3 className="section-title">Todo completion</h3>
+            <div>
+              <div
+                className="mb-2 flex items-center
+                            justify-between"
+              >
+                <span className="text-sm text-slate-500">
+                  Percentage of Todos Completed
+                </span>
+                <span className="font-semibold text-cyan-600">
+                  {percentageCompleted}%
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Completed tasks"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percentageCompleted}
+                className="h-3 overflow-hidden rounded-full
+                         bg-slate-100"
+              >
+                <div
+                  className="h-full rounded-full bg-cyan-600
+                           transition-all duration-500"
+                  style={{ width: `${percentageCompleted}%` }}
+                />
+              </div>
+            </div>
+            <div>
+              <div
+                className="mb-2 flex items-center
+                            justify-between"
+              >
+                <span className="text-sm text-slate-500">
+                  Percentage of Todos Outstanding
+                </span>
+
+                <span className="font-semibold text-amber-600">
+                  {percentageOutstanding}%
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Outstanding tasks"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percentageOutstanding}
+                className="h-3 overflow-hidden rounded-full
+                         bg-slate-100"
+              >
+                <div
+                  className="h-full rounded-full bg-amber-500
+                           transition-all duration-500"
+                  style={{ width: `${percentageOutstanding}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
