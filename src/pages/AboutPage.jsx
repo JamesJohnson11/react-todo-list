@@ -46,7 +46,7 @@ function AboutPage() {
       <div className="max-w-2xl py-6">
         <p
           className="mb-3 text-xs font-semibold uppercase
-                      tracking-widest text-cyan-600"
+                      tracking-widest text-slate-700"
         >
           About this project
         </p>
@@ -80,8 +80,8 @@ function AboutPage() {
             <div key={title} className="card transition-shadow hover:shadow-md">
               <div
                 className="mb-4 w-fit rounded-xl
-                              bg-cyan-50 p-3
-                              text-cyan-600"
+                              bg-slate-50 p-3
+                              text-slate-700"
               >
                 <Icon size={24} />
               </div>

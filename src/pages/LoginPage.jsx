@@ -46,7 +46,7 @@ function LoginPage() {
           <div
             className="mx-auto mb-4 flex h-14 w-14
                         items-center justify-center
-                        rounded-2xl bg-cyan-600
+                        rounded-2xl bg-slate-600
                         text-white"
           >
             <ListChecks size={30} />

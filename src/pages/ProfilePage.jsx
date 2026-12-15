@@ -71,22 +71,14 @@ function ProfilePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="page-title">Your Profile</h2>
-        {todoStats.username && (
-          <p className="page-description">
-            User, {todoStats.username}, logged in under {email}.
-          </p>
-        )}
-        {!todoStats.username && (
-          <p style={{ color: "red" }}>Email unavailable.</p>
-        )}
+        <h2 className="page-title">User Profile</h2>
       </div>
       <div className="card flex items-center gap-4">
         <div
           className="flex h-16 w-16 shrink-0
                       items-center justify-center
-                      rounded-full bg-cyan-100
-                      text-2xl font-bold text-cyan-600"
+                      rounded-full bg-slate-100
+                      text-2xl font-bold text-slate-600"
         >
           {(todoStats.username || email || "U").charAt(0).toUpperCase()}
         </div>
@@ -150,7 +142,7 @@ function ProfilePage() {
                 <span className="text-sm text-slate-500">
                   Percentage of Todos Completed
                 </span>
-                <span className="font-semibold text-cyan-600">
+                <span className="font-semibold text-emerald-600">
                   {percentageCompleted}%
                 </span>
               </div>
@@ -164,7 +156,7 @@ function ProfilePage() {
                          bg-slate-100"
               >
                 <div
-                  className="h-full rounded-full bg-cyan-600
+                  className="h-full rounded-full bg-emerald-600
                            transition-all duration-500"
                   style={{ width: `${percentageCompleted}%` }}
                 />

@@ -6,7 +6,7 @@ function navLinkStyle({ isActive }) {
     transition-colors duration-200
     ${
       isActive
-        ? "bg-cyan-50 text-cyan-700"
+        ? "bg-slate-50 text-slate-700"
         : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
     }`;
 }

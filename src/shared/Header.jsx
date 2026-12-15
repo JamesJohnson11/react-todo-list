@@ -22,7 +22,7 @@ function Header() {
           <div
             className="flex h-10 w-10 items-center
                           justify-center rounded-xl
-                          bg-cyan-600 text-white"
+                          bg-slate-700 text-white"
           >
             <ListChecks size={23} />
           </div>

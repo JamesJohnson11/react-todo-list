@@ -69,7 +69,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
                 role="img"
                 aria-label="Completed"
                 className="flex h-5 w-5 shrink-0 items-center
-               justify-center rounded bg-cyan-600
+               justify-center rounded bg-slate-600
                text-white"
               >
                 <Check size={14} strokeWidth={3} />
@@ -80,7 +80,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
                 checked={false}
                 onChange={() => onCompleteTodo(todo.id)}
                 aria-label={`Complete ${todo.title}`}
-                className="h-5 w-5 shrink-0 cursor-pointer accent-cyan-600"
+                className="h-5 w-5 shrink-0 cursor-pointer accent-slate-600"
               />
             )}
 
@@ -103,8 +103,8 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               onClick={() => setIsEditing(true)}
               aria-label={`Edit ${todo.title}`}
               className="rounded-lg p-2 text-slate-500
-                       hover:bg-cyan-50
-                       hover:text-cyan-600"
+                       hover:bg-slate-50
+                       hover:text-slate-600"
             >
               <Pencil size={16} />
             </button>

@@ -249,7 +249,7 @@ function TodosPage() {
       label: "Total todos",
       value: totalTodos,
       icon: Layers,
-      color: "bg-cyan-50 text-cyan-600",
+      color: "bg-slate-50 text-slate-700",
     },
     {
       label: "Active todos",
@@ -303,7 +303,7 @@ function TodosPage() {
         <div>
           <p
             className="mb-2 text-xs font-semibold uppercase
-                  tracking-widest text-cyan-700"
+                  tracking-widest text-slate-700"
           >
             Workspace
           </p>

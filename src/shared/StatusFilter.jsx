@@ -40,7 +40,7 @@ function StatusFilter() {
                     font-medium transition-colors
                     ${
                       currentStatus === value
-                        ? "bg-white text-cyan-700 shadow-sm"
+                        ? "bg-white text-slate-700 shadow-sm"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
         >

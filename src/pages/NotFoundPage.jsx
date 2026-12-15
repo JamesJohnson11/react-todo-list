@@ -12,7 +12,7 @@ export default function NotFound() {
     >
       <p
         className="text-8xl font-extrabold
-                    tracking-tight text-cyan-600"
+                    tracking-tight text-slate-600"
       >
         404
       </p>
