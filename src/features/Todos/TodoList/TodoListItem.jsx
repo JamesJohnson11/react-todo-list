@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TextInputWithLabel from "../../../shared/TextInputWithLabel";
-import { isValidTodoTitle } from '../../../utils/todoValidation';
+import { isValidTodoTitle } from "../../../utils/todoValidation";
+import { Pencil, Check, X } from "lucide-react";
 
 function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -16,37 +17,89 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   };
 
   const handleUpdate = (event) => {
-    if (!isEditing) return;
+    if (!isEditing || !isValidTodoTitle(workingTitle)) return;
     event.preventDefault();
     onUpdateTodo({ ...todo, title: workingTitle });
     setIsEditing(false);
-  }
-
+  };
 
   return (
-    <li>
-      <form onSubmit={handleUpdate}>
+    <li
+      className="group bg-white px-4 py-4
+                 transition-colors hover:bg-slate-50"
+    >
+      <form
+        onSubmit={handleUpdate}
+        className="flex flex-wrap items-center gap-3"
+      >
         {isEditing ? (
           <>
-            <TextInputWithLabel value={workingTitle} onChange={handleEdit} />
-            <button type="button" onClick={handleCancel}>
-              Cancel
-            </button>
-            <button type="button" onClick={handleUpdate} disabled={!isValidTodoTitle(workingTitle)}>
-              Update
-            </button>
+            <div className="min-w-0 flex-1">
+              <TextInputWithLabel
+                elementId={`edit-${todo.id}`}
+                labelText="Edit todo"
+                value={workingTitle}
+                onChange={handleEdit}
+              />
+            </div>
+            <div className="flex items-end gap-2 self-end">
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="btn-secondary"
+              >
+                <X size={16} />
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleUpdate}
+                disabled={!isValidTodoTitle(workingTitle)}
+                className="btn-primary"
+              >
+                <Check size={16} />
+                Update
+              </button>
+            </div>
           </>
         ) : (
           <>
-            <label>
-              <input
-                type="checkbox"
-                id={`checkbox${todo.id}`}
-                checked={todo.isCompleted}
-                onChange={() => onCompleteTodo(todo.id)}
-              />
-            </label>
-            <span onClick={() => setIsEditing(true)}>{todo.title}</span>
+            <input
+              type="checkbox"
+              id={`checkbox${todo.id}`}
+              aria-label={`Complete ${todo.title}`}
+              checked={todo.isCompleted}
+              disabled={todo.isCompleted}
+              onChange={() => onCompleteTodo(todo.id)}
+              className="h-5 w-5 shrink-0 cursor-pointer
+                       rounded accent-cyan-600
+                       disabled:cursor-default"
+            />
+
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className={`min-w-0 flex-1 wrap-break-word
+                        text-left text-sm font-medium
+                        ${
+                          todo.isCompleted
+                            ? "text-slate-500 line-through"
+                            : "text-slate-700"
+                        }`}
+            >
+              {todo.title}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              aria-label={`Edit ${todo.title}`}
+              className="rounded-lg p-2 text-slate-500
+                       hover:bg-cyan-50
+                       hover:text-cyan-600"
+            >
+              <Pencil size={16} />
+            </button>
           </>
         )}
       </form>
