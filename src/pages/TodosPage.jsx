@@ -12,6 +12,15 @@ import {
 } from "../reducers/todoReducer.js";
 import { useReducer, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import {
+  Layers,
+  Clock3,
+  CircleCheck,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  AlertCircle,
+} from "lucide-react";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
@@ -234,86 +243,162 @@ function TodosPage() {
   };
 
   return (
-    <>
-      {isTodoListLoading && <p>Loading your todo list...</p>}
+    <section className="space-y-6">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-700">
+          Workspace
+        </p>
+
+        <h1 className="page-title">Todo List</h1>
+      </div>
+
       {error && (
-        <div role="alert" style={{ color: "red", marginBottom: "1rem" }}>
-          <span>{error}</span>
+        <div
+          role="alert"
+          className="error-message flex flex-wrap items-center justify-between gap-3"
+        >
+          <p>{error}</p>
+
           <button
             type="button"
+            className="btn-secondary"
             onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
           >
             Clear Error
           </button>
         </div>
       )}
+
       {filterError && (
-        <div>
+        <div role="alert" className="error-message space-y-3">
           <p>{filterError}</p>
-          <button
-            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })}
-          >
-            Clear Filter Error
-          </button>
-          <button
-            onClick={() => {
-              dispatch({ type: TODO_ACTIONS.RESET_FILTERS });
-            }}
-            style={{ marginLeft: "10px" }}
-          >
-            Reset Filters
-          </button>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })
+              }
+            >
+              Clear Filter Error
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}
+            >
+              Reset Filters
+            </button>
+          </div>
         </div>
       )}
-      <SortBy
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        onSortByChange={(newSortBy) =>
-          dispatch({
-            type: TODO_ACTIONS.SET_SORT,
-            payload: { sortBy: newSortBy, sortDirection },
-          })
-        }
-        onSortDirectionChange={(newSortDirection) =>
-          dispatch({
-            type: TODO_ACTIONS.SET_SORT,
-            payload: { sortBy, sortDirection: newSortDirection },
-          })
-        }
-      />
-      <StatusFilter />
-      <FilterInput
-        filterTerm={filterTerm}
-        onFilterChange={handleFilterChange}
-      />
-      <TodoForm onAddTodo={addTodo} />
-      <TodoList
-        todoList={paginatedTodos}
-        onCompleteTodo={completeTodo}
-        onUpdateTodo={updateTodo}
-        dataVersion={dataVersion}
-        statusFilter={statusFilter}
-      />
-      <div>
-        <button
-          type="button"
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage <= 1}
-        >
-          Previous
-        </button>
-        <span>
-          Page {currentPage} of {totalPages}
-        </span>
-        <button
-          type="button"
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage >= totalPages}
-        >
-          Next
-        </button>
+
+      <div className="card space-y-5">
+        <div>
+          <h2 className="section-title">Create a todo</h2>
+          <p className="section-description">
+            Add something you want to accomplish.
+          </p>
+        </div>
+
+        <TodoForm onAddTodo={addTodo} />
       </div>
-    </>
+
+      <div className="card space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="section-title">Your todos</h2>
+          <p className="text-sm text-slate-600">{filteredTodos.length} todos</p>
+        </div>
+
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <StatusFilter />
+
+          <FilterInput
+            filterTerm={filterTerm}
+            onFilterChange={handleFilterChange}
+          />
+        </div>
+
+        <SortBy
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSortByChange={(newSortBy) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: {
+                sortBy: newSortBy,
+                sortDirection,
+              },
+            })
+          }
+          onSortDirectionChange={(newSortDirection) =>
+            dispatch({
+              type: TODO_ACTIONS.SET_SORT,
+              payload: {
+                sortBy,
+                sortDirection: newSortDirection,
+              },
+            })
+          }
+        />
+
+        {isTodoListLoading ? (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-3 py-12 text-sm text-slate-600"
+          >
+            <LoaderCircle
+              size={22}
+              aria-hidden="true"
+              className="text-primary-700 motion-safe:animate-spin"
+            />
+            Loading your todos...
+          </div>
+        ) : (
+          <TodoList
+            todoList={paginatedTodos}
+            onCompleteTodo={completeTodo}
+            onUpdateTodo={updateTodo}
+            dataVersion={dataVersion}
+            statusFilter={statusFilter}
+          />
+        )}
+
+        <nav
+          aria-label="Todo pagination"
+          className="flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p aria-live="polite" className="text-sm text-slate-600">
+            {totalPages > 0
+              ? `Page ${currentPage} of ${totalPages}`
+              : "No pages to display"}
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="btn-secondary flex-1 sm:flex-none"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1 || isTodoListLoading}
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+              Previous
+            </button>
+
+            <button
+              type="button"
+              className="btn-secondary flex-1 sm:flex-none"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages || isTodoListLoading}
+            >
+              Next
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+      </div>
+    </section>
   );
 }
 

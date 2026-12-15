@@ -1,5 +1,6 @@
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useNavigate } from "react-router";
+import { LogOut } from "lucide-react";
 
 function Logoff() {
   const { logout } = useAuth();
@@ -15,7 +16,12 @@ function Logoff() {
     }
   };
 
-  return <button onClick={handleLogoff}>Log Off</button>;
+  return (
+    <button type="button" onClick={handleLogoff} className="btn-secondary">
+      <LogOut size={16} aria-hidden="true" />
+      <span>Log off</span>
+    </button>
+  );
 }
 
 export default Logoff;
