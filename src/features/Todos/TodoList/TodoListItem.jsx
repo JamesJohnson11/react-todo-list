@@ -64,17 +64,26 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
           </>
         ) : (
           <>
-            <input
-              type="checkbox"
-              id={`checkbox${todo.id}`}
-              aria-label={`Complete ${todo.title}`}
-              checked={todo.isCompleted}
-              disabled={todo.isCompleted}
-              onChange={() => onCompleteTodo(todo.id)}
-              className="h-5 w-5 shrink-0 cursor-pointer
-                       rounded accent-cyan-600
-                       disabled:cursor-default"
-            />
+            {todo.isCompleted ? (
+              <div
+                role="img"
+                aria-label="Completed"
+                className="flex h-5 w-5 shrink-0 items-center
+               justify-center rounded bg-cyan-600
+               text-white"
+              >
+                <Check size={14} strokeWidth={3} />
+              </div>
+            ) : (
+              <input
+                type="checkbox"
+                checked={false}
+                onChange={() => onCompleteTodo(todo.id)}
+                aria-label={`Complete ${todo.title}`}
+                className="h-5 w-5 shrink-0 cursor-pointer
+               accent-cyan-600"
+              />
+            )}
 
             <button
               type="button"

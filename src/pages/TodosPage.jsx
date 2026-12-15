@@ -12,6 +12,13 @@ import {
 } from "../reducers/todoReducer.js";
 import { useReducer, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import {
+  Layers,
+  Clock3,
+  CircleCheck,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
@@ -233,86 +240,189 @@ function TodosPage() {
     setSearchParams(nextParams);
   };
 
+  const totalTodos = todoList.length;
+  const completedTodos = todoList.filter((todo) => todo.isCompleted).length;
+  const activeTodos = totalTodos - completedTodos;
+
+  const stats = [
+    {
+      label: "Total todos",
+      value: totalTodos,
+      icon: Layers,
+      color: "bg-cyan-50 text-cyan-600",
+    },
+    {
+      label: "Active todos",
+      value: activeTodos,
+      icon: Clock3,
+      color: "bg-amber-50 text-amber-600",
+    },
+    {
+      label: "Completed todos",
+      value: completedTodos,
+      icon: CircleCheck,
+      color: "bg-emerald-50 text-emerald-600",
+    },
+  ];
+
   return (
     <>
-      {isTodoListLoading && <p>Loading your todo list...</p>}
-      {error && (
-        <div role="alert" style={{ color: "red", marginBottom: "1rem" }}>
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
-          >
-            Clear Error
-          </button>
-        </div>
-      )}
-      {filterError && (
+      <section className="space-y-6">
+        {isTodoListLoading && <p>Loading your todo list...</p>}
+        {error && (
+          <div role="alert" style={{ color: "red", marginBottom: "1rem" }}>
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}
+            >
+              Clear Error
+            </button>
+          </div>
+        )}
+        {filterError && (
+          <div>
+            <p>{filterError}</p>
+            <button
+              onClick={() =>
+                dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })
+              }
+            >
+              Clear Filter Error
+            </button>
+            <button
+              onClick={() => {
+                dispatch({ type: TODO_ACTIONS.RESET_FILTERS });
+              }}
+              style={{ marginLeft: "10px" }}
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
         <div>
-          <p>{filterError}</p>
-          <button
-            onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })}
+          <p
+            className="mb-2 text-xs font-semibold uppercase
+                  tracking-widest text-cyan-700"
           >
-            Clear Filter Error
-          </button>
-          <button
-            onClick={() => {
-              dispatch({ type: TODO_ACTIONS.RESET_FILTERS });
-            }}
-            style={{ marginLeft: "10px" }}
+            Your workspace
+          </p>
+
+          <h2
+            className="text-3xl font-bold tracking-tight
+                   text-slate-900"
           >
-            Reset Filters
-          </button>
+            My Tasks
+          </h2>
         </div>
-      )}
-      <SortBy
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        onSortByChange={(newSortBy) =>
-          dispatch({
-            type: TODO_ACTIONS.SET_SORT,
-            payload: { sortBy: newSortBy, sortDirection },
-          })
-        }
-        onSortDirectionChange={(newSortDirection) =>
-          dispatch({
-            type: TODO_ACTIONS.SET_SORT,
-            payload: { sortBy, sortDirection: newSortDirection },
-          })
-        }
-      />
-      <StatusFilter />
-      <FilterInput
-        filterTerm={filterTerm}
-        onFilterChange={handleFilterChange}
-      />
-      <TodoForm onAddTodo={addTodo} />
-      <TodoList
-        todoList={paginatedTodos}
-        onCompleteTodo={completeTodo}
-        onUpdateTodo={updateTodo}
-        dataVersion={dataVersion}
-        statusFilter={statusFilter}
-      />
-      <div>
-        <button
-          type="button"
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage <= 1}
-        >
-          Previous
-        </button>
-        <span>
-          Page {currentPage} of {totalPages}
-        </span>
-        <button
-          type="button"
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage >= totalPages}
-        >
-          Next
-        </button>
-      </div>
+
+        {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stats.map(({ label, value, icon: Icon, color }) => (
+            <div key={label} className="card">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-slate-500">{label}</p>
+
+                <div className={`rounded-lg p-2.5 ${color}`}>
+                  <Icon size={20} />
+                </div>
+              </div>
+
+              <p
+                className="mt-3 text-3xl font-bold
+                    tracking-tight text-slate-900
+                    tabular-nums"
+              >
+                {value}
+              </p>
+            </div>
+          ))}
+        </div> */}
+        <div className="card space-y-5">
+          <div
+            className="flex flex-col gap-4
+                  lg:flex-row lg:items-center
+                  lg:justify-between"
+          >
+            <StatusFilter />
+            <FilterInput
+              filterTerm={filterTerm}
+              onFilterChange={handleFilterChange}
+            />
+          </div>
+          <div className="w-full">
+            <SortBy
+              sortBy={sortBy}
+              sortDirection={sortDirection}
+              onSortByChange={(newSortBy) =>
+                dispatch({
+                  type: TODO_ACTIONS.SET_SORT,
+                  payload: { sortBy: newSortBy, sortDirection },
+                })
+              }
+              onSortDirectionChange={(newSortDirection) =>
+                dispatch({
+                  type: TODO_ACTIONS.SET_SORT,
+                  payload: { sortBy, sortDirection: newSortDirection },
+                })
+              }
+            />
+          </div>
+
+          <div className="card">
+            <div className="mb-5">
+              <h3 className="section-title">Create a task</h3>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Add something you want to accomplish.
+              </p>
+            </div>
+
+            <TodoForm onAddTodo={addTodo} />
+          </div>
+          <TodoList
+            todoList={paginatedTodos}
+            onCompleteTodo={completeTodo}
+            onUpdateTodo={updateTodo}
+            dataVersion={dataVersion}
+            statusFilter={statusFilter}
+          />
+          <div
+            className="flex flex-col gap-4 border-t
+                border-slate-200 pt-5
+                sm:flex-row sm:items-center
+                sm:justify-between"
+          >
+            <p className="text-sm text-slate-500">
+              Page{" "}
+              <span className="font-semibold text-slate-700">
+                {currentPage}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-slate-700">{totalPages}</span>
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage <= 1}
+                className="btn-secondary flex-1 sm:flex-none"
+              >
+                <ChevronLeft size={16} />
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage >= totalPages}
+                className="btn-secondary flex-1 sm:flex-none"
+              >
+                Next
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
