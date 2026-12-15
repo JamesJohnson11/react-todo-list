@@ -20,17 +20,33 @@ function StatusFilter() {
   };
 
   return (
-    <div>
-      <label htmlFor="statusFilter">Show:</label>
-      <select
-        id="statusFilter"
-        value={currentStatus}
-        onChange={(e) => handleStatusChange(e.target.value)}
-      >
-        <option value="all">All Todos</option>
-        <option value="active">Active Todos</option>
-        <option value="completed">Completed Todos</option>
-      </select>
+    <div
+      role="group"
+      aria-label="Filter tasks by status"
+      className="inline-flex w-fit flex-wrap items-center
+               gap-1 rounded-lg bg-slate-100 p-1"
+    >
+      {[
+        { value: "all", label: "All Todos" },
+        { value: "active", label: "Active" },
+        { value: "completed", label: "Completed" },
+      ].map(({ value, label }) => (
+        <button
+          key={value}
+          type="button"
+          onClick={() => handleStatusChange(value)}
+          aria-pressed={currentStatus === value}
+          className={`rounded-md px-3 py-2 text-sm
+                    font-medium transition-colors
+                    ${
+                      currentStatus === value
+                        ? "bg-white text-cyan-700 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
