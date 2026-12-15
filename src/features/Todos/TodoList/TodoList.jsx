@@ -50,8 +50,8 @@ function TodoList({
                   px-6 py-12 text-center"
     >
       <div
-        className="mb-4 rounded-2xl bg-indigo-50
-                    p-4 text-indigo-600"
+        className="mb-4 rounded-2xl bg-cyan-50
+                    p-4 text-cyan-600"
       >
         <ClipboardList size={30} />
       </div>

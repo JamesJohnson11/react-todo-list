@@ -2,10 +2,13 @@ import { NavLink } from "react-router";
 import { useAuth } from "../contexts/AuthContext.jsx";
 
 function navLinkStyle({ isActive }) {
-  return {
-    fontWeight: isActive ? "bold" : "normal",
-    textDecoration: isActive ? "underline" : "none",
-  };
+  return `rounded-lg px-3 py-2 text-sm font-medium
+    transition-colors duration-200
+    ${
+      isActive
+        ? "bg-cyan-50 text-cyan-700"
+        : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+    }`;
 }
 
 function Navigation() {
@@ -17,19 +20,19 @@ function Navigation() {
         style={{ listStyle: "none", display: "flex", gap: "1rem", padding: 0 }}
       >
         <li>
-          <NavLink to="/about" style={navLinkStyle}>
+          <NavLink to="/about" className={navLinkStyle}>
             About
           </NavLink>
         </li>
         {isAuthenticated && (
           <>
             <li>
-              <NavLink to="/todos" style={navLinkStyle}>
+              <NavLink to="/todos" className={navLinkStyle}>
                 Todos
               </NavLink>
             </li>
             <li>
-              <NavLink to="/profile" style={navLinkStyle}>
+              <NavLink to="/profile" className={navLinkStyle}>
                 Profile
               </NavLink>
             </li>
@@ -37,7 +40,7 @@ function Navigation() {
         )}
         {!isAuthenticated && (
           <li>
-            <NavLink to="/login" style={navLinkStyle}>
+            <NavLink to="/login" className={navLinkStyle}>
               Login
             </NavLink>
           </li>
