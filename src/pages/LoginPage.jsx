@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useNavigate, useLocation } from "react-router";
 import { ListChecks, Mail, LockKeyhole, LoaderCircle } from "lucide-react";
@@ -8,19 +8,23 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isLoggingOn, setIsLoggingOn] = useState(false);
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, isInitializing } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Get intended destination from location state, default to /todos
-  const from = location.state?.from?.pathname || "/todos";
-
   // Redirect if already authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
+  useMemo(() => {
+    if (!isInitializing && isAuthenticated) {
+      // Get intended destination from location state, default to /todos
+      const priorLocation = location.state?.from;
+      const from = priorLocation ? {
+        pathname: priorLocation.pathname,
+        search: priorLocation.search || "",
+        hash: priorLocation.hash || "",
+      } : "/todos";
       navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate, from]);
+  }, [isInitializing, isAuthenticated, navigate, location.state]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -115,17 +119,21 @@ function LoginPage() {
           )}
           <button
             type="submit"
-            disabled={isLoggingOn}
+            disabled={isLoggingOn || isInitializing}
             className="btn-primary w-full"
           >
-            {isLoggingOn && (
-              <LoaderCircle
-                size={18}
-                aria-hidden="true"
-                className="motion-safe:animate-spin"
-              />
+            {isLoggingOn || isInitializing ? (
+              <>
+                <LoaderCircle
+                  size={18}
+                  aria-hidden="true"
+                  className="motion-safe:animate-spin"
+                />
+                {isInitializing ? "Checking session..." : "Logging in..."}
+              </>
+            ) : (
+              "Log In"
             )}
-            {isLoggingOn ? "Logging in..." : "Log In"}
           </button>
         </form>
       </div>
