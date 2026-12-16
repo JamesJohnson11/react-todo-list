@@ -13,13 +13,9 @@ import {
 import { useReducer, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import {
-  Layers,
-  Clock3,
-  CircleCheck,
   ChevronLeft,
   ChevronRight,
   LoaderCircle,
-  AlertCircle,
 } from "lucide-react";
 
 function TodosPage() {

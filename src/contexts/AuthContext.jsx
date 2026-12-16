@@ -1,7 +1,7 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 
-// Create the context
 const AuthContext = createContext();
+const AUTH_STORAGE_KEY = "todo-app-auth";
 
 // Custom hook with error checking
 export function useAuth() {
@@ -15,6 +15,94 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [sessionError, setSessionError] = useState("");
+
+  function clearSession() {
+    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+
+    setEmail("");
+    setToken("");
+  }
+
+  function saveSession(userEmail, csrfToken) {
+    sessionStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({
+        email: userEmail,
+        token: csrfToken,
+      }),
+    );
+
+    setEmail(userEmail);
+    setToken(csrfToken);
+  }
+
+  // Restore and verify the session on application startup.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function restoreSession() {
+      try {
+        const storedAuth = sessionStorage.getItem(AUTH_STORAGE_KEY);
+
+        if (!storedAuth) return;
+
+        let savedAuth;
+
+        try {
+          savedAuth = JSON.parse(storedAuth);
+        } catch {
+          sessionStorage.removeItem(AUTH_STORAGE_KEY);
+          return;
+        }
+
+        if (
+          typeof savedAuth?.email !== "string" ||
+          typeof savedAuth?.token !== "string" ||
+          !savedAuth.email ||
+          !savedAuth.token
+        ) {
+          sessionStorage.removeItem(AUTH_STORAGE_KEY);
+          return;
+        }
+
+        // Verify that the backend session still exists.
+        const response = await fetch("/api/tasks?page=0&limit=1", {
+          method: "GET",
+          credentials: "include",
+          signal: controller.signal,
+        });
+
+        if (response.status === 401) {
+          sessionStorage.removeItem(AUTH_STORAGE_KEY);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to verify the current session.");
+        }
+
+        // Restore React state only after verification.
+        setEmail(savedAuth.email);
+        setToken(savedAuth.token);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setSessionError(
+            "Unable to verify your session. Please refresh and try again.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsInitializing(false);
+        }
+      }
+    }
+
+    restoreSession();
+
+    return () => controller.abort();
+  }, []);
 
   const login = async (userEmail, password) => {
     try {
@@ -28,9 +116,11 @@ export function AuthProvider({ children }) {
       const res = await fetch("/api/users/logon", options);
       const data = await res.json();
 
-      if (res.status === 200 && data.email && data.csrfToken) {
+      if (res.ok && data.email && data.csrfToken) {
         setEmail(data.email);
         setToken(data.csrfToken);
+        saveSession(data.email, data.csrfToken);
+        setSessionError("");
         return { success: true };
       } else {
         return {
@@ -63,7 +153,13 @@ export function AuthProvider({ children }) {
       setEmail("");
       setToken("");
 
-      if (response.ok) return { success: true };
+      if (response.ok) {
+        clearSession();
+        setSessionError("");
+        return {
+          success: true,
+        };
+      }
       return {
         success: false,
         error: "Logout request failed, but you have been logged out locally.",
@@ -81,7 +177,8 @@ export function AuthProvider({ children }) {
   const value = {
     email,
     token,
-    isAuthenticated: !!token,
+    isAuthenticated: Boolean(email && token),
+    isInitializing,
     login,
     logout,
   };

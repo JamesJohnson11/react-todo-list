@@ -17,7 +17,7 @@ function navLinkStyle({ isActive }) {
 }
 
 function Navigation() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isInitializing } = useAuth();
 
   return (
     <nav aria-label="Main navigation">
@@ -27,27 +27,28 @@ function Navigation() {
             About
           </NavLink>
         </li>
-        {isAuthenticated && (
-          <>
+        {!isInitializing &&
+          (isAuthenticated ? (
+            <>
+              <li>
+                <NavLink to="/todos" className={navLinkStyle}>
+                  Todos
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink to="/profile" className={navLinkStyle}>
+                  Profile
+                </NavLink>
+              </li>
+            </>
+          ) : (
             <li>
-              <NavLink to="/todos" className={navLinkStyle}>
-                Todos
+              <NavLink to="/login" className={navLinkStyle}>
+                Login
               </NavLink>
             </li>
-            <li>
-              <NavLink to="/profile" className={navLinkStyle}>
-                Profile
-              </NavLink>
-            </li>
-          </>
-        )}
-        {!isAuthenticated && (
-          <li>
-            <NavLink to="/login" className={navLinkStyle}>
-              Login
-            </NavLink>
-          </li>
-        )}
+          ))}
       </ul>
     </nav>
   );
