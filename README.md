@@ -84,7 +84,18 @@ The application demonstrates practical frontend software engineering concepts, i
 
 ### Desktop View
 
+<img width="1728" height="963" alt="Screenshot 2026-12-16 at 2 33 17 AM" src="https://github.com/user-attachments/assets/6ff11eba-34e0-4efd-ac9b-32fd4ab46375" />
+<img width="1728" height="1044" alt="Screenshot 2026-12-16 at 2 33 50 AM" src="https://github.com/user-attachments/assets/c6496722-80e8-4d0a-9360-fc5c2a71e813" />
+<img width="1728" height="964" alt="Screenshot 2026-12-16 at 2 34 17 AM" src="https://github.com/user-attachments/assets/d7f0f10e-74a7-4ca9-a29d-3fa636714fd8" />
+<img width="1728" height="962" alt="Screenshot 2026-12-16 at 2 34 41 AM" src="https://github.com/user-attachments/assets/08424644-f304-4692-b25f-d6ddce5def4c" />
+
+
+
 ### Mobile View
+<img width="433" height="896" alt="Screenshot 2026-12-16 at 2 37 01 AM" src="https://github.com/user-attachments/assets/0c33b9d4-fe9b-477f-9791-1a0bce99394b" />
+<img width="429" height="889" alt="Screenshot 2026-12-16 at 2 37 24 AM" src="https://github.com/user-attachments/assets/88a925fc-063e-40c3-9937-51c9a4966f93" />
+<img width="419" height="896" alt="Screenshot 2026-12-16 at 2 38 02 AM" src="https://github.com/user-attachments/assets/81db92b9-2087-4a0c-a3f0-81aa5a4ec910" />
+<img width="431" height="897" alt="Screenshot 2026-12-16 at 2 38 41 AM" src="https://github.com/user-attachments/assets/e8bd0f56-1dd9-4464-af53-581dc28fe573" />
 
 ---
 
