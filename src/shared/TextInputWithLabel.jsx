@@ -9,6 +9,7 @@ function TextInputWithLabel({
   autoFocus = false,
   maxLength,
   error = "",
+  showError = true,
 }) {
   const errorId = `${elementId}-error`;
 
@@ -40,7 +41,7 @@ function TextInputWithLabel({
             : ""
         }`}
       />
-      {error && (
+      {error && showError && (
         <p
           id={errorId}
           role="alert"
