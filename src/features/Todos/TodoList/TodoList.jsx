@@ -11,25 +11,11 @@ function TodoList({
   statusFilter,
 }) {
   const filteredTodoList = useMemo(() => {
-    let filteredTodos;
-    switch (statusFilter) {
-      case "completed":
-        filteredTodos = todoList.filter((todo) => todo.isCompleted);
-        break;
-      case "active":
-        filteredTodos = todoList.filter((todo) => !todo.isCompleted);
-        break;
-      case "all":
-      default:
-        filteredTodos = todoList;
-        break;
-    }
-
     return {
       version: dataVersion,
-      todos: filteredTodos,
+      todos: todoList,
     };
-  }, [todoList, dataVersion, statusFilter]);
+  }, [todoList, dataVersion]);
 
   const getEmptyMessage = () => {
     switch (statusFilter) {

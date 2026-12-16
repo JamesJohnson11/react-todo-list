@@ -174,6 +174,7 @@ function LoginPage() {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required
+                maxLength={254}
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={
                   fieldErrors.password ? "password-error" : undefined
