@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { validateLogin } from "../utils/authValidation.js";
 import { useNavigate, useLocation } from "react-router";
@@ -15,7 +15,7 @@ function LoginPage() {
   const location = useLocation();
 
   // Redirect if already authenticated
-  useMemo(() => {
+  useEffect(() => {
     if (!isInitializing && isAuthenticated) {
       // Get intended destination from location state, default to /todos
       const priorLocation = location.state?.from;
