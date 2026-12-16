@@ -1,13 +1,17 @@
 import { useState } from "react";
 import TextInputWithLabel from "../../../shared/TextInputWithLabel";
-import { parseTodoTitle, validateTodoTitle, MAX_TODO_TITLE_LENGTH } from "../../../utils/todoValidation";
+import {
+  parseTodoTitle,
+  validateTodoTitle,
+  MAX_TODO_TITLE_LENGTH,
+} from "../../../utils/todoValidation";
 import { Pencil, Check, X } from "lucide-react";
 
 function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   const [isEditing, setIsEditing] = useState(false);
   const [workingTitle, setWorkingTitle] = useState(todo.title);
   const [validationError, setValidationError] = useState("");
-  
+
   const handleCancel = () => {
     setWorkingTitle(todo.title);
     setValidationError("");
@@ -23,20 +27,18 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
     event.preventDefault();
 
     if (!isEditing) return;
-    
+
     // If title has not changed, text will not be sanitized again
     const result =
-    workingTitle === todo.title
-      ? validateTodoTitle(workingTitle)
-      : parseTodoTitle(workingTitle);
+      workingTitle === todo.title
+        ? validateTodoTitle(workingTitle)
+        : parseTodoTitle(workingTitle);
 
-  if (!result.success) {
-    setValidationError(
-      result.error.issues[0].message
-    );
+    if (!result.success) {
+      setValidationError(result.error.issues[0].message);
 
-    return;
-  }
+      return;
+    }
     onUpdateTodo({ ...todo, title: result.data });
 
     setWorkingTitle(result.data);
@@ -55,40 +57,54 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
         className="flex flex-wrap items-center gap-3"
       >
         {isEditing ? (
-          <>
-            <div className="w-full min-w-0 flex-1">
-              <TextInputWithLabel
-                elementId={`edit-${todo.id}`}
-                labelText="Edit todo"
-                value={workingTitle}
-                onChange={handleEdit}
-                autoFocus
-                maxLength={MAX_TODO_TITLE_LENGTH}
-                error={validationError}
-              />
-            </div>
+          <div className="w-full space-y-2">
             <div
-              className="flex w-full items-center
-               justify-end gap-2
-               sm:w-auto sm:pt-[26px]"
+              className="flex w-full flex-col gap-3
+                 sm:flex-row sm:items-end"
             >
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="btn-secondary"
-              >
-                <X size={16} aria-hidden="true" />
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-primary"
-              >
-                <Check size={16} aria-hidden="true" />
-                Update
-              </button>
+              <div className="min-w-0 flex-1">
+                <TextInputWithLabel
+                  elementId={`edit-${todo.id}`}
+                  labelText="Edit todo"
+                  value={workingTitle}
+                  onChange={handleEdit}
+                  autoFocus
+                  maxLength={MAX_TODO_TITLE_LENGTH}
+                  error={validationError}
+                  showError={false}
+                />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  className="btn-secondary h-11 flex-1 sm:flex-none"
+                >
+                  <X size={16} aria-hidden="true" />
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn-primary h-11 flex-1 sm:flex-none"
+                >
+                  <Check size={16} aria-hidden="true" />
+                  Save
+                </button>
+              </div>
             </div>
-          </>
+
+            {validationError && (
+              <p
+                id={`edit-${todo.id}-error`}
+                role="alert"
+                className="text-sm font-medium text-red-700"
+              >
+                {validationError}
+              </p>
+            )}
+          </div>
         ) : (
           <>
             {todo.isCompleted ? (
