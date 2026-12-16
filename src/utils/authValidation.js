@@ -8,12 +8,16 @@ export const loginSchema = z.object({
     .pipe(
       z.email({
         error: "Please enter a valid email address.",
-      })
+      }),
     ),
 
-  password: z
-    .string()
-    .min(1, "Please enter your password."),
+  password: z.string().min(1, "Please enter your password."),
+});
+
+export const authResponseSchema = z.object({
+  email: z.email(),
+
+  csrfToken: z.string().min(1, "Missing authentication token."),
 });
 
 export function validateLogin(credentials) {

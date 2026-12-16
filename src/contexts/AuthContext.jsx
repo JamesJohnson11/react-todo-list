@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { validateLogin, authResponseSchema } from "../utils/authValidation.js";
 
 const AuthContext = createContext();
 const AUTH_STORAGE_KEY = "todo-app-auth";
@@ -105,29 +106,52 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (userEmail, password) => {
+    const validation = validateLogin({
+      email: userEmail,
+      password,
+    });
+
+    if (!validation.success) {
+      return {
+        success: false,
+        error: validation.error.issues[0].message,
+      };
+    }
+
     try {
       const options = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userEmail, password }),
+        body: JSON.stringify(validation.data),
         credentials: "include",
       };
 
       const res = await fetch("/api/users/logon", options);
-      const data = await res.json();
 
-      if (res.ok && data.email && data.csrfToken) {
-        setEmail(data.email);
-        setToken(data.csrfToken);
-        saveSession(data.email, data.csrfToken);
-        setSessionError("");
-        return { success: true };
-      } else {
+      if (!res.ok) {
         return {
           success: false,
-          error: `Authentication failed: ${data?.message}`,
+          error:
+            res.status === 401
+              ? "Invalid email or password."
+              : "Unable to sign in. Please try again.",
         };
       }
+
+      const data = await res.json();
+      const validatedResponse = authResponseSchema.safeParse(data);
+
+      if (!validatedResponse.success) {
+        return {
+          success: false,
+          error: "The server returned an invalid authentication response.",
+        };
+      }
+
+      setEmail(validatedResponse.data.email);
+      setToken(validatedResponse.data.csrfToken);
+
+      return { success: true };
     } catch (error) {
       return {
         success: false,
