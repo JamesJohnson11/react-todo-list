@@ -1,25 +1,46 @@
 import { useState } from "react";
 import TextInputWithLabel from "../../../shared/TextInputWithLabel";
-import { isValidTodoTitle } from "../../../utils/todoValidation";
+import { parseTodoTitle, validateTodoTitle, MAX_TODO_TITLE_LENGTH } from "../../../utils/todoValidation";
 import { Pencil, Check, X } from "lucide-react";
 
 function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   const [isEditing, setIsEditing] = useState(false);
   const [workingTitle, setWorkingTitle] = useState(todo.title);
-
+  const [validationError, setValidationError] = useState("");
+  
   const handleCancel = () => {
     setWorkingTitle(todo.title);
+    setValidationError("");
     setIsEditing(false);
   };
 
   const handleEdit = (event) => {
     setWorkingTitle(event.target.value);
+    setValidationError("");
   };
 
   const handleUpdate = (event) => {
-    if (!isEditing || !isValidTodoTitle(workingTitle)) return;
     event.preventDefault();
-    onUpdateTodo({ ...todo, title: workingTitle });
+
+    if (!isEditing) return;
+    
+    // If title has not changed, text will not be sanitized again
+    const result =
+    workingTitle === todo.title
+      ? validateTodoTitle(workingTitle)
+      : parseTodoTitle(workingTitle);
+
+  if (!result.success) {
+    setValidationError(
+      result.error.issues[0].message
+    );
+
+    return;
+  }
+    onUpdateTodo({ ...todo, title: result.data });
+
+    setWorkingTitle(result.data);
+    setValidationError("");
     setIsEditing(false);
   };
 
@@ -42,12 +63,14 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
                 value={workingTitle}
                 onChange={handleEdit}
                 autoFocus
+                maxLength={MAX_TODO_TITLE_LENGTH}
+                error={validationError}
               />
             </div>
             <div
               className="flex w-full items-center
-                       justify-end gap-2 self-end
-                       sm:w-auto"
+               justify-end gap-2
+               sm:w-auto sm:pt-[26px]"
             >
               <button
                 type="button"
@@ -59,8 +82,6 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               </button>
               <button
                 type="submit"
-                onClick={handleUpdate}
-                disabled={!isValidTodoTitle(workingTitle)}
                 className="btn-primary"
               >
                 <Check size={16} aria-hidden="true" />
