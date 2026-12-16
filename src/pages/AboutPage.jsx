@@ -124,6 +124,8 @@ function AboutPage() {
             "Tailwind CSS",
             "Lucide",
             "ESLint",
+            "DOMPurify",
+            "Zod",
           ].map((technology) => (
             <li
               key={technology}

@@ -23,6 +23,7 @@ export const TODO_ACTIONS = {
   SET_SORT: "SET_SORT",
   SET_FILTER: "SET_FILTER",
   CLEAR_ERROR: "CLEAR_ERROR",
+  SET_ERROR: "SET_ERROR",
   CLEAR_FILTER_ERROR: "CLEAR_FILTER_ERROR",
   RESET_FILTERS: "RESET_FILTERS",
 };
@@ -150,6 +151,12 @@ export function todoReducer(state, action) {
       return {
         ...state,
         filterTerm: action.payload.filterTerm,
+      };
+
+    case TODO_ACTIONS.SET_ERROR:
+      return {
+        ...state,
+        error: action.payload.message,
       };
 
     case TODO_ACTIONS.CLEAR_ERROR:

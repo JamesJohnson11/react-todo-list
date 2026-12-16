@@ -1,4 +1,5 @@
 import { Search, X } from "lucide-react";
+import { MAX_SEARCH_LENGTH } from "../utils/filterValidation.js";
 
 function FilterInput({ filterTerm, onFilterChange }) {
   return (
@@ -19,6 +20,7 @@ function FilterInput({ filterTerm, onFilterChange }) {
         type="text"
         value={filterTerm}
         onChange={(e) => onFilterChange(e.target.value)}
+        maxLength={MAX_SEARCH_LENGTH}
         placeholder="Search by title..."
         className="form-input h-11 pl-10 pr-12"
       />
