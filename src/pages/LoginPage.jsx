@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { validateLogin } from "../utils/authValidation.js";
 import { useNavigate, useLocation } from "react-router";
 import { ListChecks, Mail, LockKeyhole, LoaderCircle } from "lucide-react";
 
@@ -8,6 +9,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isLoggingOn, setIsLoggingOn] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const { login, isAuthenticated, isInitializing } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -17,27 +19,61 @@ function LoginPage() {
     if (!isInitializing && isAuthenticated) {
       // Get intended destination from location state, default to /todos
       const priorLocation = location.state?.from;
-      const from = priorLocation ? {
-        pathname: priorLocation.pathname,
-        search: priorLocation.search || "",
-        hash: priorLocation.hash || "",
-      } : "/todos";
+      const from = priorLocation
+        ? {
+            pathname: priorLocation.pathname,
+            search: priorLocation.search || "",
+            hash: priorLocation.hash || "",
+          }
+        : "/todos";
       navigate(from, { replace: true });
     }
   }, [isInitializing, isAuthenticated, navigate, location.state]);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setIsLoggingOn(true);
+
+    if (isLoggingOn || isInitializing) return;
+
     setAuthError("");
+    setFieldErrors({});
 
-    const result = await login(email, password);
+    const validation = validateLogin({
+      email,
+      password,
+    });
 
-    if (!result.success) {
-      setAuthError(result.error);
+    if (!validation.success) {
+      const errors = {};
+
+      for (const issue of validation.error.issues) {
+        const field = issue.path[0];
+
+        if (!errors[field]) {
+          errors[field] = issue.message;
+        }
+      }
+
+      setFieldErrors(errors);
+      return;
     }
 
-    setIsLoggingOn(false);
+    setIsLoggingOn(true);
+
+    try {
+      const result = await login(
+        validation.data.email,
+        validation.data.password,
+      );
+
+      if (!result.success) {
+        setAuthError(result.error);
+      }
+    } catch {
+      setAuthError("Unable to sign in. Please try again.");
+    } finally {
+      setIsLoggingOn(false);
+    }
   }
 
   return (
@@ -59,7 +95,7 @@ function LoginPage() {
           <p className="page-description">Log in to manage your todos.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <div className="space-y-1.5">
             <label htmlFor="email" className="form-label">
               Email:
@@ -78,13 +114,36 @@ function LoginPage() {
                 id="email"
                 name="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    email: undefined,
+                  }));
+                }}
                 placeholder="todolist@example.com"
                 autoComplete="email"
                 required
-                className="form-input h-11 pl-10"
+                maxLength={254}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                className={`form-input h-11 pl-10 ${
+                  fieldErrors.email
+                    ? "border-red-700 focus:outline-red-700"
+                    : ""
+                }`}
               />
             </div>
+
+            {fieldErrors.email && (
+              <p
+                id="email-error"
+                role="alert"
+                className="text-sm font-medium text-red-700"
+              >
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="password" className="form-label">
@@ -104,13 +163,37 @@ function LoginPage() {
                 id="password"
                 name="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    password: undefined,
+                  }));
+                }}
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required
-                className="form-input h-11 pl-10"
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={
+                  fieldErrors.password ? "password-error" : undefined
+                }
+                className={`form-input h-11 pl-10 ${
+                  fieldErrors.password
+                    ? "border-red-700 focus:outline-red-700"
+                    : ""
+                }`}
               />
             </div>
+            {fieldErrors.password && (
+              <p
+                id="password-error"
+                role="alert"
+                className="text-sm font-medium text-red-700"
+              >
+                {fieldErrors.password}
+              </p>
+            )}
           </div>
           {authError && (
             <p role="alert" className="error-message">
