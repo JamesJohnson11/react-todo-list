@@ -1,17 +1,23 @@
 import { useSearchParams } from "react-router";
+import { statusFilterSchema } from "../utils/filterValidation.js";
 
 function StatusFilter() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentStatus = searchParams.get("status") || "all";
+  const currentStatus = statusFilterSchema
+    .catch("all")
+    .parse(searchParams.get("status") ?? "all");
 
   const handleStatusChange = (status) => {
+    const result = statusFilterSchema.safeParse(status);
+    if (!result.success) return;
+
     const nextParams = new URLSearchParams(searchParams);
 
-    if (status === "all") {
+    if (result.data === "all") {
       // Remove status param for 'all' to keep URL clean
       nextParams.delete("status");
     } else {
-      nextParams.set("status", status);
+      nextParams.set("status", result.data);
     }
 
     // Reset pagination when filter changes
