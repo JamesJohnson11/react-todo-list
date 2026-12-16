@@ -7,7 +7,11 @@ function TextInputWithLabel({
   placeholder = "",
   className = "",
   autoFocus = false,
+  maxLength,
+  error = "",
 }) {
+  const errorId = `${elementId}-error`;
+
   return (
     <div
       className={`flex w-full min-w-0
@@ -27,8 +31,24 @@ function TextInputWithLabel({
         value={value}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="form-input h-11"
+        maxLength={maxLength}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        className={`form-input h-11 ${
+          error
+            ? "border-red-700 focus:border-red-700 focus:outline-red-700"
+            : ""
+        }`}
       />
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="text-sm font-medium text-red-700"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
