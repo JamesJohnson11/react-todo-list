@@ -13,7 +13,7 @@ import {
 import { useReducer, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
-import { validateTodoTitle } from "../utils/todoValidation.js";
+import { validateTodoTitle, validateTodoId } from "../utils/todoValidation.js";
 import {
   queryParamsSchema,
   todoFiltersSchema,
@@ -258,8 +258,8 @@ function TodosPage() {
 
     dispatch({
       type: TODO_ACTIONS.UPDATE_TODO_START,
-      payload: { 
-        editedTodo: validatedTodo
+      payload: {
+        editedTodo: validatedTodo,
       },
     });
 
@@ -285,6 +285,67 @@ function TodosPage() {
       dispatch({
         type: TODO_ACTIONS.UPDATE_TODO_ERROR,
         payload: { id: editedTodo.id, originalTodo, message: error.message },
+      });
+    }
+  }
+
+  async function deleteTodo(id) {
+    const validation = validateTodoId(id);
+
+    if (!validation.success) {
+      dispatch({
+        type: TODO_ACTIONS.SET_ERROR,
+        payload: {
+          message: "Invalid todo ID.",
+        },
+      });
+
+      return;
+    }
+
+    const originalIndex = todoList.findIndex((todo) => todo.id === id);
+
+    if (originalIndex === -1) return;
+
+    const originalTodo = todoList[originalIndex];
+
+    dispatch({
+      type: TODO_ACTIONS.DELETE_TODO_START,
+      payload: { id },
+    });
+
+    try {
+      const response = await fetch(
+        `/api/tasks/${encodeURIComponent(validation.data)}`,
+        {
+          method: "DELETE",
+          headers: {
+            "X-CSRF-TOKEN": token,
+          },
+          credentials: "include",
+        },
+      );
+
+      if (response.status === 401) {
+        throw new Error("Your session has expired. Please log in again.");
+      }
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_SUCCESS,
+        payload: { id },
+      });
+    } catch (error) {
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_ERROR,
+        payload: {
+          originalTodo,
+          originalIndex,
+          message: `Unable to delete todo: ${error.message}`,
+        },
       });
     }
   }
@@ -415,6 +476,7 @@ function TodosPage() {
             todoList={paginatedTodos}
             onCompleteTodo={completeTodo}
             onUpdateTodo={updateTodo}
+            onDeleteTodo={deleteTodo}
             dataVersion={dataVersion}
             statusFilter={statusFilter}
           />
