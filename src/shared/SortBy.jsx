@@ -32,8 +32,8 @@ function SortBy({
           onChange={(e) => onSortDirectionChange(e.target.value)}
           className="form-input h-11 w-full cursor-pointer"
         >
-          <option value="asc">Ascending</option>
           <option value="desc">Descending</option>
+          <option value="asc">Ascending</option>
         </select>
       </div>
     </div>

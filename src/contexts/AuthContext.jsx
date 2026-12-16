@@ -148,8 +148,11 @@ export function AuthProvider({ children }) {
         };
       }
 
-      setEmail(validatedResponse.data.email);
-      setToken(validatedResponse.data.csrfToken);
+      saveSession(
+        validatedResponse.data.email,
+        validatedResponse.data.csrfToken,
+      );
+      setSessionError("");
 
       return { success: true };
     } catch (error) {
@@ -162,8 +165,8 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     if (!token) {
-      setEmail("");
-      setToken("");
+      clearSession();
+      setSessionError("");
       return { success: true };
     }
 
@@ -178,8 +181,6 @@ export function AuthProvider({ children }) {
       setToken("");
 
       if (response.ok) {
-        clearSession();
-        setSessionError("");
         return {
           success: true,
         };
@@ -195,6 +196,9 @@ export function AuthProvider({ children }) {
         success: false,
         error: error.message || "Network error during logout",
       };
+    } finally {
+      clearSession();
+      setSessionError("");
     }
   };
 
@@ -203,6 +207,7 @@ export function AuthProvider({ children }) {
     token,
     isAuthenticated: Boolean(email && token),
     isInitializing,
+    sessionError,
     login,
     logout,
   };
