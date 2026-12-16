@@ -5,9 +5,9 @@ import {
   validateTodoTitle,
   MAX_TODO_TITLE_LENGTH,
 } from "../../../utils/todoValidation";
-import { Pencil, Check, X } from "lucide-react";
+import { Pencil, Check, X, Trash2 } from "lucide-react";
 
-function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
+function TodoListItem({ todo, onCompleteTodo, onUpdateTodo, onDeleteTodo }) {
   const [isEditing, setIsEditing] = useState(false);
   const [workingTitle, setWorkingTitle] = useState(todo.title);
   const [validationError, setValidationError] = useState("");
@@ -44,6 +44,17 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
     setWorkingTitle(result.data);
     setValidationError("");
     setIsEditing(false);
+  };
+
+  const handleDelete = () => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${todo.title}"? ` +
+        "This action cannot be undone.",
+    );
+
+    if (!confirmed) return;
+
+    onDeleteTodo(todo.id);
   };
 
   return (
@@ -172,6 +183,15 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               className="btn-icon"
             >
               <Pencil size={17} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              aria-label={`Delete ${todo.title}`}
+              title="Delete todo"
+              className="btn-icon-danger"
+            >
+              <Trash2 size={17} aria-hidden="true" />
             </button>
           </>
         )}
