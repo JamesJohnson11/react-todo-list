@@ -32,3 +32,12 @@ export function parseTodoTitle(title) {
 export function isValidTodoTitle(title) {
   return validateTodoTitle(title).success;
 }
+
+export const todoIdSchema = z.union([
+  z.string().trim().min(1, "Invalid todo ID."),
+  z.number().int().positive(),
+]);
+
+export function validateTodoId(id) {
+  return todoIdSchema.safeParse(id);
+}

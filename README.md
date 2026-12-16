@@ -20,6 +20,7 @@ The application demonstrates practical frontend software engineering concepts, i
 - Create and add new todos.
 - Edit existing todo titles.
 - Mark todos as completed.
+- Delete individual todos with confirmation.
 - View active and completed tasks.
 - Search todos by title.
 - Sort todos by title or creation date.
@@ -220,7 +221,6 @@ I chose Tailwind CSS to establish a consistent, reusable design system across th
 
 Potential future improvements include:
 
-- Add the ability to delete individual todos.
 - Allow completed tasks to be marked as active again.
 - Introduce task priorities such as low, medium, and high.
 - Implement drag-and-drop task reordering.
