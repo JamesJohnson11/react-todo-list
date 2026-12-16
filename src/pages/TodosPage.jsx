@@ -12,11 +12,12 @@ import {
 } from "../reducers/todoReducer.js";
 import { useReducer, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
+import { validateTodoTitle } from "../utils/todoValidation.js";
 import {
-  ChevronLeft,
-  ChevronRight,
-  LoaderCircle,
-} from "lucide-react";
+  queryParamsSchema,
+  todoFiltersSchema,
+} from "../utils/filterValidation.js";
 
 function TodosPage() {
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
@@ -43,7 +44,15 @@ function TodosPage() {
     });
   };
 
-  const statusFilter = searchParams.get("status") || "all";
+  const {
+    status: statusFilter,
+    page: rawPage,
+    limit,
+  } = queryParamsSchema.parse({
+    status: searchParams.get("status") ?? "all",
+    page: searchParams.get("page") ?? "1",
+    limit: searchParams.get("limit") ?? "10",
+  });
 
   // Filter the todoList prior to pagination based on the statusFilter
   const filteredTodos = todoList.filter((todo) => {
@@ -51,11 +60,6 @@ function TodosPage() {
     if (statusFilter === "completed") return todo.isCompleted;
     return true;
   });
-
-  const pageParam = parseInt(searchParams.get("page") ?? "0", 10);
-  const limitParam = parseInt(searchParams.get("limit") ?? "10", 10);
-  const limit = Number.isFinite(limitParam) && limitParam > 1 ? limitParam : 10;
-  const rawPage = Number.isFinite(pageParam) && pageParam >= 1 ? pageParam : 1;
 
   const totalPages = Math.max(1, Math.ceil(filteredTodos.length / limit));
   const currentPage = Math.min(rawPage, totalPages);
@@ -67,15 +71,35 @@ function TodosPage() {
       dispatch({ type: TODO_ACTIONS.FETCH_START });
 
       try {
-        const paramsObject = {
+        const validation = todoFiltersSchema.safeParse({
           sortBy,
           sortDirection,
+          filterTerm: debouncedFilterTerm,
+        });
+
+        if (!validation.success) {
+          dispatch({
+            type: TODO_ACTIONS.FETCH_ERROR,
+            payload: {
+              message: validation.error.issues[0].message,
+              isFilterError: true,
+            },
+          });
+
+          return;
+        }
+
+        const paramsObject = {
+          sortBy: validation.data.sortBy,
+          sortDirection: validation.data.sortDirection,
           page: "0",
           limit: "99",
         };
-        if (debouncedFilterTerm) {
-          paramsObject.find = debouncedFilterTerm;
+
+        if (validation.data.filterTerm) {
+          paramsObject.find = validation.data.filterTerm;
         }
+
         const params = new URLSearchParams(paramsObject);
 
         const response = await fetch(`/api/tasks?${params.toString()}`, {
@@ -129,9 +153,24 @@ function TodosPage() {
   }, [token, sortBy, sortDirection, debouncedFilterTerm]);
 
   async function addTodo(todoTitle) {
+    const validation = validateTodoTitle(todoTitle);
+
+    if (!validation.success) {
+      dispatch({
+        type: TODO_ACTIONS.SET_ERROR,
+        payload: {
+          message: validation.error.issues[0].message,
+        },
+      });
+
+      return;
+    }
+
+    const safeTitle = validation.data;
+
     const newTodo = {
       id: Date.now(),
-      title: todoTitle,
+      title: safeTitle,
       isCompleted: false,
     };
 
@@ -140,7 +179,7 @@ function TodosPage() {
     try {
       const response = await fetch("/api/tasks", {
         method: "POST",
-        body: JSON.stringify({ title: todoTitle, isCompleted: false }),
+        body: JSON.stringify({ title: safeTitle, isCompleted: false }),
         headers: {
           "Content-Type": "application/json",
           "X-CSRF-TOKEN": token,
@@ -197,19 +236,39 @@ function TodosPage() {
   }
 
   async function updateTodo(editedTodo) {
+    const validation = validateTodoTitle(editedTodo.title);
+
+    if (!validation.success) {
+      dispatch({
+        type: TODO_ACTIONS.SET_ERROR,
+        payload: {
+          message: validation.error.issues[0].message,
+        },
+      });
+
+      return;
+    }
+
+    const validatedTodo = {
+      ...editedTodo,
+      title: validation.data,
+    };
+
     const originalTodo = todoList.find((todo) => todo.id === editedTodo.id);
 
     dispatch({
       type: TODO_ACTIONS.UPDATE_TODO_START,
-      payload: { editedTodo },
+      payload: { 
+        editedTodo: validatedTodo
+      },
     });
 
     try {
       const response = await fetch(`/api/tasks/${editedTodo.id}`, {
         method: "PATCH",
         body: JSON.stringify({
-          title: editedTodo.title,
-          isCompleted: editedTodo.isCompleted,
+          title: validatedTodo.title,
+          isCompleted: validatedTodo.isCompleted,
         }),
         headers: {
           "Content-Type": "application/json",
